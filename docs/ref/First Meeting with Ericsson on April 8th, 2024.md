@@ -1,4 +1,4 @@
-*Ericsson's Guidance and Key Insights for the Gonear Project: Meeting on April 8th, 2024*
+# Ericsson's Guidance and Key Insights for the Gonear Project: Meeting on April 8th, 2024
 
 **Project Overview:**
 The Gonear project involves the development of a web-based application utilizing WebRTC technology for real-time communication, with components including Arduino, Jetson, and a cloud backend.
