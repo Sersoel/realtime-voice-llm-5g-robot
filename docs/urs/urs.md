@@ -69,7 +69,7 @@ This document outlines the user requirements for the GoNear project, detailing t
 
 ### 1.3 References 
 
-[First Meeting with Ericsson on April 8th, 2024](docs/ref)
+[First Meeting with Ericsson on April 8th, 2024](/docs/ref/First%20Meeting%20with%20Ericsson%20on%20April%208th%2C%202024.md)
 
 <a name="system-description"></a>
 
