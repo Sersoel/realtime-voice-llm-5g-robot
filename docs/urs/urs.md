@@ -12,7 +12,9 @@
 
 | Version    | Date        | Authors      | Notes        |
 | ----------- | ----------- | ----------- | ----------- |
-| 1.0 | 6 May 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Based on online meeting with the professor on April 30, 2024 |
+| 1.0 | 6 May 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Based on an online meeting with the professor on April 30, 2024. |
+| 1.1 | 27 May 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Revised according to the professor's notes on May 13, 2024. |
+
 
 ## Table of Contents
 
@@ -69,7 +71,7 @@ This document outlines the user requirements for the GoNear project, detailing t
 
 ### 1.3 References 
 
-[First Meeting with Ericsson on April 8th, 2024](/docs/ref/First%20Meeting%20with%20Ericsson%20on%20April%208th%2C%202024.md)
+[README](/docs/ref/README.md)
 
 <a name="system-description"></a>
 
@@ -124,13 +126,12 @@ The stakeholders involved in the GoNear project include:
 
 | ID | Description | Priority |
 | --------------- | ----------- | ---------- | 
-| 1.0 | Containerization of Application Components to Facilitate Deployment and Scalability | M |
-| 2.0 | Providing User-Friendly Interface Setup and Navigation | M |
-| 3.0 | Protocol Implementation for Network Communication to Handle Scenarios Such as Connection Loss and Recovery | M |
-| 4.0 | Proceeding with the Implementation of the Solution onto the 5G Router, Ensuring Compatibility and Efficiency | M |
-| 5.0 | Python is Designated as the Principal Programming Language for the Development on Jetson | M |
-| 6.0 | Conducting a Comprehensive Analysis of the Codebase to Understanding its Functionalities and Identifying Areas for Improvement | D |
-| 7.0 | Integration of YOLO Version 4 for Object Detection | D |
+| 3.2.1 | Containerize individual application components using Docker to ensure consistent environments, simplify deployment, and improve scalability. This includes creating Dockerfiles for each component, setting up Docker Compose for multi-container applications, and ensuring seamless integration with orchestration tools like Kubernetes. | M |
+| 3.2.2 | Design and implement an intuitive graphical user interface (GUI) with easy-to-navigate menus, clear labels, and accessible setup options. | M |
+| 3.2.3 | Protocol Implementation for Network Communication to Handle Scenarios Such as Connection Loss and Recovery. This involves implementing retry mechanisms and failover procedures to ensure continuous operation | M |
+| 3.2.4 | Deploy the solution onto the 5G router, ensuring compatibility and efficiency. This includes configuring the router settings, optimizing the software to leverage 5G capabilities, and performing thorough testing to validate performance under various network conditions. | M |
+| 3.2.5 | Python is Designated as the Principal Programming Language for the Development on Jetson | M |
+| 3.2.6 | Integrate YOLO for object detection, updating to the latest version (currently Version 10) from Version 4 if necessary. | D |
 
 <a name="non-functional-requirements"></a>
 
@@ -138,8 +139,7 @@ The stakeholders involved in the GoNear project include:
 
 | ID | Description | Priority |
 | --------------- | ----------- | ---------- | 
-| 1.0 | Efficient Heat Management for Commercial Camera | E |
-| 2.0 | Robust Communication between Arduino and Jetson | O |
-| 3.0 | Optimization of Throttle and Steering Functionalities | E |
-| 4.0 | Enhanced Error Handling Mechanisms to Ensure Robust Performance | D |
-| 5.0 | Provide a Suggestion for Updating the Hardware Interface between Arduino and Jetson (Serial Port) to Address Compatibility Issues | O |
+| 3.1.1 | Robust Communication between Arduino and Jetson | O |
+| 3.1.2 | Optimize throttle and steering functionalities. This requires fine-tuning control algorithms, ensuring precise and responsive handling, and performing extensive testing to achieve smooth operation under various conditions. | E |
+| 3.1.3 | Enhance error handling mechanisms to ensure robust performance. This includes implementing comprehensive logging, setting up alert systems for critical errors, and designing fail-safe mechanisms to maintain system stability during unexpected failures. | D |
+| 3.1.4 | Provide a Suggestion for Updating the Hardware Interface between Arduino and Jetson (Serial Port) to Address Compatibility Issues | O |
