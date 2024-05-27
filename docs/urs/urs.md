@@ -128,8 +128,7 @@ The stakeholders involved in the GoNear project include:
 | --------------- | ----------- | ---------- | 
 | 3.2.1 | Protocol Implementation for Network Communication to Handle Scenarios Such as Connection Loss and Recovery. This involves implementing retry mechanisms and failover procedures to ensure continuous operation | M |
 | 3.2.2 | Deploy the solution onto the 5G router, ensuring compatibility and efficiency. This includes configuring the router settings, optimizing the software to leverage 5G capabilities, and performing thorough testing to validate performance under various network conditions. | M |
-| 3.2.3 | Python is Designated as the Principal Programming Language for the Development on Jetson | M |
-| 3.2.4 | Integrate YOLO for object detection, updating to the latest version (currently Version 10) from Version 4 if necessary. | D |
+| 3.2.3 | Integrate YOLO for object detection, updating to the latest version (currently Version 10) from Version 4 if necessary. | D |
 
 <a name="non-functional-requirements"></a>
 
@@ -142,4 +141,5 @@ The stakeholders involved in the GoNear project include:
 | 3.3.3 | Robust Communication between Arduino and Jetson | O |
 | 3.3.4 | Optimize throttle and steering functionalities. This requires fine-tuning control algorithms, ensuring precise and responsive handling, and performing extensive testing to achieve smooth operation under various conditions. | E |
 | 3.3.5 | Enhance error handling mechanisms to ensure robust performance. This includes implementing comprehensive logging, setting up alert systems for critical errors, and designing fail-safe mechanisms to maintain system stability during unexpected failures. | D |
-| 3.3.6 | Provide a Suggestion for Updating the Hardware Interface between Arduino and Jetson (Serial Port) to Address Compatibility Issues | O |
+| 3.3.6 | Python is Designated as the Principal Programming Language for the Development on Jetson | M |
+| 3.3.7 | Provide a Suggestion for Updating the Hardware Interface between Arduino and Jetson (Serial Port) to Address Compatibility Issues | O |
