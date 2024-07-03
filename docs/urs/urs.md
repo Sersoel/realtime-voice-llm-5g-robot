@@ -1,5 +1,5 @@
 ### User Requirements Specification Document
-#### DIBRIS – Università di Genova. Scuola Politecnica, Software Engineering Course 80154
+#### DIBRIS – Università di Genova, Scuola Politecnica, Software Engineering (80154)
 
 **VERSION : 1.0**
 
@@ -105,10 +105,10 @@ The key objectives of the GoNear project are as follows:
 
 | Priority | Meaning | 
 | --------------- | ----------- | 
-| M | **Mandatory:**   |
-| D | **Desirable:** |
-| O | **Optional:**    |
-| E | **Future Enhancement:** |
+| M | **Mandatory**   |
+| D | **Desirable** |
+| O | **Optional**    |
+| E | **Future Enhancement** |
 
 <a name="stakeholders"></a>
 
