@@ -46,7 +46,7 @@ This document outlines the user requirements for the GoNear project, detailing t
 
 | Acronym | Definition |
 | ------- | ---------- |
-| 5G | The Fifth-generation Technology Standard for Cellular Networks |
+| 5G | The Fifth-Generation Technology Standard for Cellular Networks |
 | API | Application Programming Interface |
 | Arduino Programming | Programming Language for Arduino Boards |
 | CradlePoint | Networking Solution Provider |
@@ -85,7 +85,7 @@ The GoNear project aims to develop a web-based application utilizing WebRTC tech
 
 **GoNear Project Introduction:**
 
-GoNear is an ongoing project initiated within the Innovation Garage Lab, focusing on developing a self-balanced robot remotely controlled by a VR headset. Leveraging edge computing and 5G connectivity, the project aims to enhance the robot's performance and resilience. The application primarily utilizes Python for development, with video streaming employing a GStreamer pipeline. Network protocols such as RTP and WebRTC are integral components of the project.
+GoNear is an ongoing project initiated within the Innovation Garage Lab, focusing on developing a self-balanced robot remotely controlled by a VR headset. Leveraging edge computing and 5G connectivity, the project aims to enhance the robot's performance and resilience. The application primarily utilizes python for development, with video streaming employing a GStreamer pipeline. Network protocols such as RTP and WebRTC are integral components of the project.
 
 <a name="project-objectives"></a>
 
@@ -126,9 +126,9 @@ The stakeholders involved in the GoNear project include:
 
 | ID | Description | Priority |
 | --------------- | ----------- | ---------- | 
-| 3.2.1 | Protocol Implementation for Network Communication to Handle Scenarios Such as Connection Loss and Recovery. This involves implementing retry mechanisms and failover procedures to ensure continuous operation | M |
+| 3.2.1 | Protocol implementation for network communication to handle scenarios such as connection loss and recovery. This involves implementing retry mechanisms and failover procedures to ensure continuous operation. | M |
 | 3.2.2 | Deploy the solution onto the 5G router, ensuring compatibility and efficiency. This includes configuring the router settings, optimizing the software to leverage 5G capabilities, and performing thorough testing to validate performance under various network conditions. | M |
-| 3.2.3 | Integrate YOLO for object detection, updating to the latest version (currently Version 10) from Version 4 if necessary. | D |
+| 3.2.3 | Integrate YOLO for object detection, updating to the latest version (currently Version 10) from version 4 if necessary. | D |
 
 <a name="non-functional-requirements"></a>
 
@@ -136,10 +136,10 @@ The stakeholders involved in the GoNear project include:
 
 | ID | Description | Priority |
 | --------------- | ----------- | ---------- | 
-| 3.3.1 | Containerize individual application components using Docker to ensure consistent environments, simplify deployment, and improve scalability. This includes creating Dockerfiles for each component, setting up Docker Compose for multi-container applications, and ensuring seamless integration with orchestration tools like Kubernetes. | M |
+| 3.3.1 | Containerize individual application components using Docker to ensure consistent environments, simplify deployment, and improve scalability. This includes creating dockerfiles for each component, setting up Docker compose for multi-container applications, and ensuring seamless integration with orchestration tools like Kubernetes. | M |
 | 3.3.2 | Design and implement an intuitive graphical user interface (GUI) with easy-to-navigate menus, clear labels, and accessible setup options. | M |
-| 3.3.3 | Robust Communication between Arduino and Jetson | O |
+| 3.3.3 | Robust communication between Arduino and Jetson. | O |
 | 3.3.4 | Optimize throttle and steering functionalities. This requires fine-tuning control algorithms, ensuring precise and responsive handling, and performing extensive testing to achieve smooth operation under various conditions. | E |
 | 3.3.5 | Enhance error handling mechanisms to ensure robust performance. This includes implementing comprehensive logging, setting up alert systems for critical errors, and designing fail-safe mechanisms to maintain system stability during unexpected failures. | D |
-| 3.3.6 | Python is Designated as the Principal Programming Language for the Development on Jetson | M |
-| 3.3.7 | Provide a Suggestion for Updating the Hardware Interface between Arduino and Jetson (Serial Port) to Address Compatibility Issues | O |
+| 3.3.6 | Python is designated as the principal programming language for the development on Jetson. | M |
+| 3.3.7 | Provide a suggestion for updating the hardware interface between Arduino and Jetson (Serial Port) to address compatibility issues. | O |
