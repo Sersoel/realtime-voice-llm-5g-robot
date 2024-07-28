@@ -190,25 +190,25 @@ The document is organized as follows:
 
 - **From User Interface to Cradlepoint Router**:
   
-  - An arrow indicates communication from the user interface to the Cradlepoint router using HTTP or WebRTC.
+  - It indicates communication from the user interface to the Cradlepoint router using HTTP or WebRTC.
 - **From Cradlepoint Router to Microservices**:
   
-  - A vertical arrow indicates that microservices on the router process data received from the user interface.
+  - It indicates that microservices on the router process data received from the user interface.
 - **From Microservices to Robot Control System**:
   
-  - A vertical arrow connects the microservices to the robot control system, indicating that processed commands are sent to the control system.
+  - It connects the microservices to the robot control system, indicating that processed commands are sent to the control system.
 - **From Robot Control System to Robot**:
   
-  - A horizontal arrow shows communication from the control system to the robot, which receives movement commands.
+  - It shows communication from the control system to the robot, which receives movement commands.
 - **From Robot to Robot Control System**:
   
-  - A horizontal arrow in the opposite direction shows the flow of sensor data from the robot to the control system.
+  - It in the opposite direction shows the flow of sensor data from the robot to the control system.
 - **From Robot to Streaming Server**:
   
-  - A vertical arrow indicates that video captured by the robot is sent to the streaming server.
+  - It indicates that video captured by the robot is sent to the streaming server.
 - **From Streaming Server to Cradlepoint Router and User Interface**:
   
-  - Two vertical arrows show the video stream flow from the streaming server to the router and then to the user interface, completing the visual feedback loop.
+  - They show the video stream flow from the streaming server to the router and then to the user interface, completing the visual feedback loop.
 
 </details>
 
