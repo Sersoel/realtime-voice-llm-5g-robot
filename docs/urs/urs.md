@@ -16,7 +16,7 @@
 | --- | --- | --- | --- |
 | 1.0 | 6 May 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Based on an online meeting with the professor on April 30, 2024. |
 | 1.1 | 27 May 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Revised according to the professor's notes on May 13, 2024. |
-| 1.2 | 22 Feb 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Document's updates with the new goal of the projec. |
+| 2.1 | 22 Feb 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Document updates with the new goal of the project. |
 
 ## Table of Contents
 
@@ -62,6 +62,9 @@ This document outlines the user requirements for the GoNear project, detailing t
 | TCP/IP | Transmission Control Protocol/Internet Protocol |
 | UI  | User Interface |
 | WebRTC | Web Real-Time Communication |
+| YOLO | You Only Look Once (Object Detection Algorithm) |
+| STT | Speech To Text |
+| TTS | Text To Sppech |
 
 <a name="references"></a>
 
@@ -77,7 +80,7 @@ This document outlines the user requirements for the GoNear project, detailing t
 
 ### 2.1 Context and Motivation
 
-The GoNear project aims to develop a web-based application utilizing WebRTC technology for real-time communication, integrated with hardware components such as Arduino and Jetson. The motivation behind this project is to create a scalable and user-friendly solution for efficient communication in various scenarios.
+GoNear is an ongoing project initiated within the Innovation Garage Lab, focusing on developing a self-balanced robot, integrated with hardware components such as Arduino and Jetson, remotely controlled by a VR headset. Leveraging edge computing and 5G connectivity, the project aims to enhance the robot's performance and resilience. The motivation .................
 
 **GoNear Project Introduction:**
 
