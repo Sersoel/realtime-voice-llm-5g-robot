@@ -110,7 +110,7 @@ The project can be divided into three main steps:
 Multi-Language Support:
 - If possible, enable interaction in multiple languages, including **Italian** and **English**.
 
-### Benchmarking and Model Analysis
+#### 2.2.1 Benchmarking and Model Analysis
 
 One of the main goals is to **analyze different STT and TTS models** and perform benchmarks to identify:
 
