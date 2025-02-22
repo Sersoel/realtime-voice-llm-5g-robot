@@ -3,6 +3,9 @@ In this file for each resource a small description must be provided.
 
 ## QUESTIONS FOR ERICSSON:
 1. What is the "context and motivation" of the project?
+2. How do they want to use the display on the robot?
+3. Can we have some photos and videos of the robot Can we have a photo of the internal structure of the robot (we can also design the structure but we need the components)? (drs.md 3)
+4. Do we have assumptions or particular constraints (drs.md 2.3)?
 
 ## USEFUL LINKS FOR THE IMPLEMENTATION (GIVEN BY ERICSSON)
 ## 1. Whisper on Jetson for Real-Time Speech-to-Text  
