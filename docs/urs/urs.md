@@ -91,6 +91,7 @@ GoNear is an ongoing project initiated within the Innovation Garage Lab, focusin
 ### 2.2 Project Objectives
 
 The final goal of this project is to enable the ability to **ask questions to the robot** and, after processing the question (prompt to a remote LLM) via an **API call**, **hear the response** from the robot.
+One of the main goal is to analyze different STT and TTS models that are available and make some benchmarks to understand which one fits better, the correct model size and having an acceptable delay.  Possibly having these models running directly on the Jetson Orin.
 
 The main requisites for the project are:
 
@@ -122,7 +123,6 @@ One of the main goals is to **analyze different STT and TTS models** and perform
 - Acceptable latency and delay performance.
 
 **Possible Solutions and References**:
-[guide](https://guides.github.com/features/mastering-markdown/)
 - [Whisper on Jetson for Real-Time Speech-to-Text](https://wiki.seeedstudio.com/Edge/NVIDIA_Jetson/Application/Generative_AI/Whisper_on_Jetson_for_Real_Time_Speech_to_Text/)
 - [Text-to-Speech Synthesis with F5 TTS](https://www.cytron.io/tutorial/nvidia-jetson-orin-nanotext-to-speech-synthesis-with-f5-tts?srsltid=AfmBOopnco3KXJP-Fg5Y-n3QnsoBD-mC4a2nOQBS3RYeiBLOfPle5rBt)
 - [Speech AI on NVIDIA Jetson Tutorial](https://jetsonhacks.com/2023/08/07/speech-ai-on-nvidia-jetson-tutorial/)
