@@ -81,7 +81,7 @@ The GoNear project aims to develop a web-based application utilizing WebRTC tech
 
 **GoNear Project Introduction:**
 
-GoNear is an ongoing project initiated within the Innovation Garage Lab, focusing on developing a self-balanced robot remotely controlled by a VR headset. Leveraging edge computing and 5G connectivity, the project aims to enhance the robot's performance and resilience. The application primarily utilizes python for development, with video streaming employing a GStreamer pipeline. Network protocols such as RTP and WebRTC are integral components of the project.
+GoNear is an ongoing project initiated within the Innovation Garage Lab, focusing on developing a self-balanced robot remotely controlled by a VR headset. Leveraging edge computing and 5G connectivity, the project aims to enhance the robot's performance and resilience. The robot should be enable to receive questions from the user, process these questions using a remote Large Language Model (LLM) via an API call, and audibly respond to the user in real time.
 
 <a name="project-objectives"></a>
 
