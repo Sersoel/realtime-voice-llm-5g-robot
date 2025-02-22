@@ -1,6 +1,10 @@
 In this directory are references for the document compilation. For example a list of questions and answers can be stored in this directory.
 In this file for each resource a small description must be provided.
 
+## QUESTIONS FOR ERICSSON:
+1. What is the "context and motivation" of the project?
+
+## USEFUL LINKS FOR THE IMPLEMENTATION (GIVEN BY ERICSSON)
 ## 1. Whisper on Jetson for Real-Time Speech-to-Text  
 🔗 [Whisper on Jetson for Real-Time Speech-to-Text](https://wiki.seeedstudio.com/Edge/NVIDIA_Jetson/Application/Generative_AI/Whisper_on_Jetson_for_Real_Time_Speech_to_Text/)  
 
