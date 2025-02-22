@@ -41,7 +41,8 @@ DIBRIS – Università di Genova, Scuola Politecnica, Software Engineering (8015
 ## <a name="intro"></a> 1 Introduction
 
 <details>
-    <summary> The design specification document reflects the design and provides directions to the builders and coders of the product.</summary> 
+    <summary> The design specification document reflects the design and provides directions to the builders and coders of the product.</summary>
+    <p></p>
     <p>Through this document, designers communicate the design for the product to which the builders or coders must comply. The design specification should state how the design will meet the requirements.</p>
 </details>
 
@@ -49,6 +50,7 @@ DIBRIS – Università di Genova, Scuola Politecnica, Software Engineering (8015
 
 <details> 
     <summary> The goal of this section is to describe the purpose of this document and intended audience.</summary>
+    <p></p>
     <p>This document outlines the user requirements for the GoNear project, detailing the functionalities and constraints of the system. It serves as a guide for developers, stakeholders, and other involved parties to understand the goals, expectations, and technical specifications of the project. The intended audience includes the project team members, stakeholders from Ericsson, academic supervisors, and potential future contributors to the project.</p>
 </details>
 
@@ -56,6 +58,7 @@ DIBRIS – Università di Genova, Scuola Politecnica, Software Engineering (8015
 
 <details> 
     <summary> Provide definitions and acronyms used throughout the document to ensure a common understanding among all readers.</summary>
+    <p></p>
     <p>This subsection defines key terms and acronyms used in this document.</p>
 
 | Acronym | Definition |
@@ -86,7 +89,7 @@ DIBRIS – Università di Genova, Scuola Politecnica, Software Engineering (8015
 
 <details> 
     <summary> Explain how the document is organized.</summary>
-
+    <p></p>
 The document is organized as follows:
 
 1. **Introduction**:
@@ -122,6 +125,7 @@ The document is organized as follows:
 
 <details> 
     <summary> List all references used in the document.</summary>
+    <p></p>
     <p>This subsection lists the documents, web pages, and other sources of information referred to in this document.</p>
     <ul>
          <li>https://wiki.seeedstudio.com/Edge/NVIDIA_Jetson/Application/Generative_AI/Whisper_on_Jetson_for_Real_Time_Speech_to_Text/</li>
@@ -135,7 +139,8 @@ The document is organized as follows:
 ### <a name="project-intro"></a> 2.1 Project Introduction
 
 <details>  
-    <summary> Describe at a high level what the project aims to achieve and a possible solution.</summary>  
+    <summary> Describe at a high level what the project aims to achieve and a possible solution.</summary> 
+    <p></p>
     <p>The project is divided into three main steps:</p>  
     <ol>  
         <li><strong>Speech to Text (STT):</strong> Convert spoken input into text, which is then used as a prompt for the LLM.</li>  
@@ -154,6 +159,7 @@ The document is organized as follows:
 
 <details>  
     <summary> Describe the overall architecture and the technologies used.</summary>  
+    <p></p>
     <p>The project is developed using a microservices architecture. This means that for each main step, a separate Docker file is created, allowing each component to be developed independently. Once each component is built, the Docker containers are connected to each other using Docker APIs, enabling communication and coordination between the services. This architecture is highly portable because it can be deployed across different environments, both in terms of hardware (e.g., NVIDIA Jetson Orin, PC servers) and software (e.g., local development, cloud, and edge computing). By isolating each service within its own container, the solution becomes flexible and adaptable to a variety of platforms and configurations.</p>
     <p>The main technologies used are:</p>
      <ol>  
@@ -167,6 +173,7 @@ The document is organized as follows:
 
 <details> 
     <summary> Describe the assumptions and constraints of the project.</summary>
+    <p></p>
     <p>This section outlines the assumptions and constraints that affect the design and implementation of the GoNear project. These may include hardware limitations, network conditions, and other environmental factors. If possible it’s preferred to interact with the robot in different languages like Italian or English. The main requisite is to have a real time response with the lower latency as possible, using our jetson Orin Nano SDK 8 GB with jetpack 6.2 (based on ubuntu 22.04). If possible it’s preferred to run the STT and TTS locally on the Jetson Orin 8 GB, if it is not possible, then calling API toward the models running on our PC server having a Nvidia Quadro P6000 card with 24 GB, together with the LLM (open source).</p>
 </details>
 
@@ -174,6 +181,7 @@ The document is organized as follows:
 
 <details> 
     <summary> Provide a summary of the system overview.</summary>
+    <p></p>
     <p>This section gives a high-level overview of the GoNear system, including its architecture, interfaces, and data management.</p>
 </details>
 
@@ -181,6 +189,7 @@ The document is organized as follows:
 
 <details> 
     <summary> Describe the system architecture in detail.</summary>
+    <p></p>
     <p>This subsection provides a detailed description of the system architecture, including the various components and their interactions.</p>
 
 <p align="center">
@@ -232,6 +241,7 @@ The document is organized as follows:
 
 <details> 
     <summary> Describe the system interfaces.</summary>
+    <p></p>
     <p>This subsection details the interfaces between different system components, including hardware and software interfaces.</p>
     <p><strong>Kurento</strong> is an open-source framework designed for building interactive multimedia applications using WebRTC technology. It serves as a robust media server capable of processing real-time audio and video streams over the web. In our project, we leverage Kurento to facilitate seamless communication and multimedia streaming, enhancing the interactive features and real-time capabilities of our application. Its flexibility and extensive API support enable us to integrate advanced media processing functionalities, ensuring a reliable and scalable solution for our multimedia communication needs.</p>
     <p>The <strong>Theta Camera</strong>, developed by Ricoh, is a compact and versatile device designed for capturing immersive 360-degree photos and videos. Known for its user-friendly interface and portability, it enables users to easily create and share panoramic content, making it ideal for diverse applications such as virtual tours, event documentation, and immersive storytelling.</p>
@@ -241,6 +251,7 @@ The document is organized as follows:
 
 <details> 
     <summary> Describe the data used in the system.</summary>
+    <p></p>
     <p>This subsection describes the data used in the system, including inputs, outputs, and data flow between components.</p>
 </details>
 
@@ -248,6 +259,7 @@ The document is organized as follows:
 
 <details> 
     <summary> Describe the system inputs.</summary>
+    <p></p>
     <p>This subsection details the inputs to the system, including their sources and formats.</p>
 </details>
 
@@ -255,6 +267,7 @@ The document is organized as follows:
 
 <details> 
     <summary> Describe the system outputs.</summary>
+    <p></p>
     <p>This subsection details the outputs of the system, including their destinations and formats.</p>
 </details>
 
@@ -262,6 +275,7 @@ The document is organized as follows:
 
 <details> 
     <summary> Provide a summary of System Module 1.</summary>
+    <p></p>
     <p>This section describes the first system module, including its components, functionalities, and design.</p>
 </details>
 
@@ -269,6 +283,7 @@ The document is organized as follows:
 
 <details> 
     <summary> Provide structural diagrams for System Module 1.</summary>
+    <p></p>
     <p>This subsection includes structural diagrams for the first system module, illustrating the relationships between different components.</p>
 </details>
 
@@ -276,6 +291,7 @@ The document is organized as follows:
 
 <details> 
     <summary> Provide a class diagram for System Module 1.</summary>
+    <p></p>
     <p>This subsection includes a class diagram for the first system module, showing the classes, attributes, methods, and relationships.</p>
 </details>
 
