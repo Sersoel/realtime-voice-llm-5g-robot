@@ -8,9 +8,12 @@ DIBRIS – Università di Genova, Scuola Politecnica, Software Engineering (8015
 
 ### REVISION HISTORY
 
-| Version | Data | Author(s) | Notes |
+| Version | Date | Authors | Notes |
 | --- | --- | --- | --- |
-| 1   | 22 Feb 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | First Version of the document: input of initial informations. |
+| 1.0 | 6 May 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Based on an online meeting with the professor on April 30, 2024. |
+| 1.1 | 27 May 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Revised according to the professor's notes on May 13, 2024. |
+| 2.1 | 22 Feb 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Document updates with the new goal of the project. |
+
 
 ## Table of Content
 
@@ -64,24 +67,23 @@ DIBRIS – Università di Genova, Scuola Politecnica, Software Engineering (8015
 | Acronym | Definition |
 | --- | --- |
 | 5G  | The Fifth-Generation Technology Standard for Cellular Networks |
+| LLM | Large Language Model |
 | API | Application Programming Interface |
 | Arduino Programming | Programming Language for Arduino Boards |
-| CradlePoint | Networking Solution Provider |
 | Docker | Containerization Platform |
-| Gradle | Build Automation Tool |
-| GStreamer | Open-source Multimedia Framework |
 | HTTP | Hypertext Transfer Protocol |
 | Innovation Garage Lab | The New Technological Laboratories Baptized by Ericsson within the Three Research And Development Centers Of Genoa, Pisa And Pagani (Salerno) |
 | IoT | Internet of Things |
 | Jetson | NVIDIA Jetson (Embedded AI Computing Platform) |
-| JSON | JavaScript Object Notation |
 | Python | High-level Programming Language |
-| Router | A Computer and Networking Device that Forwards Data Packets Between Computer Networks, Including Internetworks such as the Global Internet |
 | Serial Port | A Physical Communication Interface that Enables the Transfer of Data between Devices |
 | TCP/IP | Transmission Control Protocol/Internet Protocol |
 | UI  | User Interface |
 | WebRTC | Web Real-Time Communication |
 | YOLO | You Only Look Once (Object Detection Algorithm) |
+| STT | Speech To Text |
+| TTS | Text To Sppech |
+
 
 </details>
 
