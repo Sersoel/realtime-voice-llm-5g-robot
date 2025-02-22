@@ -2,7 +2,7 @@
 
 ## Design Requirement Specification Document
 
-DIBRIS – Università di Genova. Scuola Politecnica, Corso di Ingegneria del Software 80154
+DIBRIS – Università di Genova, Scuola Politecnica, Software Engineering (80154)
 
 <div align='right'> <b> Authors </b> <br> Chiara Bertolotti <br> Lorenzo Mesi <br> Soheil Samadian </div>
 
@@ -10,7 +10,7 @@ DIBRIS – Università di Genova. Scuola Politecnica, Corso di Ingegneria del So
 
 | Version | Data | Author(s) | Notes |
 | --- | --- | --- | --- |
-| 1   | 17 July 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | First Version of the document: input of initial informations. |
+| 1   | 22 Feb 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | First Version of the document: input of initial informations. |
 
 ## Table of Content
 
