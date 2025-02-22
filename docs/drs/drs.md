@@ -124,10 +124,9 @@ The document is organized as follows:
     <summary> List all references used in the document.</summary>
     <p>This subsection lists the documents, web pages, and other sources of information referred to in this document.</p>
     <ul>
-         <li>https://github.com/mcgarof/gonear-bot</li>
-        <li>https://doc-kurento.readthedocs.io/en/latest/user/intro.html</li>
-        <li>https://github.com/nickel110/libuvc</li>
-        <li>https://github.com/nickel110/gstthetauvc</li>
+         <li>https://wiki.seeedstudio.com/Edge/NVIDIA_Jetson/Application/Generative_AI/Whisper_on_Jetson_for_Real_Time_Speech_to_Text/</li>
+        <li>https://www.cytron.io/tutorial/nvidia-jetson-orin-nanotext-to-speech-synthesis-with-f5-tts?srsltid=AfmBOopnco3KXJP-Fg5Y-n3QnsoBD-mC4a2nOQBS3RYeiBLOfPle5rBt</li>
+        <li>https://jetsonhacks.com/2023/08/07/speech-ai-on-nvidia-jetson-tutorial/</li>
     </ul>
 </details>
 
@@ -135,23 +134,40 @@ The document is organized as follows:
 
 ### <a name="project-intro"></a> 2.1 Project Introduction
 
-<details> 
-    <summary> Describe at a high level what the project aims to achieve and a possible solution.</summary>
-    <p>The GoNear project explores the opportunity to run some of the robot system functions on a microservice located on a router manufactured by Cradlepoint. The study aims to investigate possible improvements in terms of system responsiveness. The context of this project is the Innovation Garage Lab, where cutting-edge technologies such as edge computing and 5G connectivity are leveraged to enhance the performance and resilience of robotic systems.</p>
-</details>
+<details>  
+    <summary> Describe at a high level what the project aims to achieve and a possible solution.</summary>  
+    <p>The project is divided into three main steps:</p>  
+    <ol>  
+        <li><strong>Speech to Text (STT):</strong> Convert spoken input into text, which is then used as a prompt for the LLM.</li>  
+        <li><strong>Remote API Call:</strong> Send the collected text prompt to a remote LLM via an API call for processing.</li>  
+        <li><strong>Text to Speech (TTS):</strong> Convert the LLM's textual response into speech to provide an audible reply from the robot.</li>  
+    </ol>  
+    <p>To make this process effective, we need to test different LLMs to find the most efficient one based on the architecture we have available:</p>  
+    <ol>  
+        <li>NVIDIA Jetson Orin Nano (8GB) with JetPack 6.2 (based on Ubuntu 22.04)</li>  
+        <li>Nvidia Quadro P6000 (24GB)</li>    
+    </ol>
+    <p>The process of selecting the best LLM is crucial because the main requirement is to achieve a real-time response with the lowest possible latency.</p>  
+</details>  
 
 ### <a name="tech"></a> 2.2 Technologies Used
 
-<details> 
-    <summary> Describe the overall architecture and the technologies used.</summary>
-    <p>This section provides a description of the technologies used in the GoNear project, including WebRTC, Docker, Python, GStreamer, and various network protocols. We also utilize Jetson and the Theta Camera for advanced robotics integration and real-time video capture, enhancing the capabilities of our system.</p>
+<details>  
+    <summary> Describe the overall architecture and the technologies used.</summary>  
+    <p>The project is developed using a microservices architecture. This means that for each main step, a separate Docker file is created, allowing each component to be developed independently. Once each component is built, the Docker containers are connected to each other using Docker APIs, enabling communication and coordination between the services. This architecture is highly portable because it can be deployed across different environments, both in terms of hardware (e.g., NVIDIA Jetson Orin, PC servers) and software (e.g., local development, cloud, and edge computing). By isolating each service within its own container, the solution becomes flexible and adaptable to a variety of platforms and configurations.</p>
+    <p>The main technologies used are:</p>
+     <ol>  
+        <li>Docker</li>  
+        <li>Python</li>
+       <li>Fast API</li>
+    </ol>
 </details>
 
 ### <a name="constraints"></a> 2.3 Assumptions and Constraints
 
 <details> 
     <summary> Describe the assumptions and constraints of the project.</summary>
-    <p>This section outlines the assumptions and constraints that affect the design and implementation of the GoNear project. These may include hardware limitations, network conditions, and other environmental factors.</p>
+    <p>This section outlines the assumptions and constraints that affect the design and implementation of the GoNear project. These may include hardware limitations, network conditions, and other environmental factors. If possible it’s preferred to interact with the robot in different languages like Italian or English. The main requisite is to have a real time response with the lower latency as possible, using our jetson Orin Nano SDK 8 GB with jetpack 6.2 (based on ubuntu 22.04). If possible it’s preferred to run the STT and TTS locally on the Jetson Orin 8 GB, if it is not possible, then calling API toward the models running on our PC server having a Nvidia Quadro P6000 card with 24 GB, together with the LLM (open source).</p>
 </details>
 
 ## <a name="system-overview"></a> 3 System Overview
