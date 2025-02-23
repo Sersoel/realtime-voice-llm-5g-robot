@@ -160,15 +160,28 @@ The document is organized as follows:
 ### <a name="tech"></a> 2.2 Technologies Used
 
 <details>  
-    <summary> Describe the overall architecture and the technologies used.</summary>  
+    <summary>Describe the overall architecture and the technologies used.</summary>  
     <p></p>
-    <p>The project is developed using a microservices architecture. This means that for each main step, a separate Docker file is created, allowing each component to be developed independently. Once each component is built, the Docker containers are connected to each other using Docker APIs, enabling communication and coordination between the services. This architecture is highly portable because it can be deployed across different environments, both in terms of hardware (e.g., NVIDIA Jetson Orin, PC servers) and software (e.g., local development, cloud, and edge computing). By isolating each service within its own container, the solution becomes flexible and adaptable to a variety of platforms and configurations.</p>
-    <p>The main technologies used are:</p>
-     <ol>  
-        <li>Docker</li>  
-        <li>Python</li>
-       <li>Fast API</li>
+    <p>The project is designed using a <strong>microservices architecture</strong>, where each core functionality—Speech-to-Text (STT), Language Model Processing (LLM), and Text-to-Speech (TTS)—is encapsulated within its own independent Docker container. This modular approach allows for separate development, testing, and scaling of each component while ensuring efficient communication between them.</p>  
+    <p>Once each service is built and containerized, <strong>Docker Compose</strong> is used to orchestrate and interconnect the containers, allowing them to communicate seamlessly using REST APIs (via FastAPI) or gRPC for lower latency. This setup ensures a structured, scalable, and maintainable system that can be easily deployed across various environments, including:</p>  
+    <ul>
+        <li><strong>Hardware:</strong> NVIDIA Jetson Orin Nano, high-performance PC servers with GPUs (e.g., Nvidia Quadro P6000).</li>  
+        <li><strong>Software:</strong> Local development environments, cloud-based servers, and edge computing platforms.</li>  
+    </ul>
+    <p>By <strong>isolating each service</strong> within its own container, the architecture ensures:</p>
+    <ul>
+        <li><strong>Portability:</strong> The system can be deployed and run consistently across different platforms.</li>  
+        <li><strong>Scalability:</strong> Each service can be optimized or replaced independently without affecting the entire pipeline.</li>  
+        <li><strong>Flexibility:</strong> Supports both cloud and on-premise execution, adapting to different computing resources.</li>  
+    </ul>
+    <p><strong>The main technologies used are:</strong></p>
+    <ol>  
+        <li>Docker & Docker Compose – For containerization and microservice orchestration.</li>  
+        <li>Python – The primary programming language for implementing the STT, LLM, and TTS services.</li>  
+        <li>FastAPI – A high-performance web framework for REST API communication between services.</li>  
+        <li>gRPC (optional) – To enable low-latency communication where necessary.</li>  
     </ol>
+    <p>This approach ensures <strong>efficient real-time processing</strong> of speech input while maintaining a highly modular and adaptable system architecture.</p>  
 </details>
 
 ### <a name="constraints"></a> 2.3 Assumptions and Constraints
@@ -176,7 +189,8 @@ The document is organized as follows:
 <details> 
     <summary> Describe the assumptions and constraints of the project.</summary>
     <p></p>
-    <p>This section outlines the assumptions and constraints that affect the design and implementation of the GoNear project. These may include hardware limitations, network conditions, and other environmental factors. If possible it’s preferred to interact with the robot in different languages like Italian or English. The main requisite is to have a real time response with the lower latency as possible, using our jetson Orin Nano SDK 8 GB with jetpack 6.2 (based on ubuntu 22.04). If possible it’s preferred to run the STT and TTS locally on the Jetson Orin 8 GB, if it is not possible, then calling API toward the models running on our PC server having a Nvidia Quadro P6000 card with 24 GB, together with the LLM (open source).</p>
+    <p>This section outlines the assumptions and constraints that affect the design and implementation of the GoNear project. These may include hardware limitations, network conditions, and other environmental factors.</p> 
+    <p> If possible it’s preferred to interact with the robot in different languages like Italian or English. The main requisite is to have a real time response with the lower latency as possible, using our jetson Orin Nano SDK 8 GB with jetpack 6.2 (based on ubuntu 22.04). If possible it’s preferred to run the STT and TTS locally on the Jetson Orin 8 GB, if it is not possible, then calling API toward the models running on our PC server having a Nvidia Quadro P6000 card with 24 GB, together with the LLM (open source).</p>
 </details>
 
 ## <a name="system-overview"></a> 3 System Overview
