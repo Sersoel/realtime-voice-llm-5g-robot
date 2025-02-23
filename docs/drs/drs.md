@@ -193,50 +193,6 @@ The document is organized as follows:
     <summary> Describe the system architecture in detail.</summary>
     <p></p>
     <p>This subsection provides a detailed description of the system architecture, including the various components and their interactions.</p>
-
-<p align="center">
-  <img src="imgs/GraficoAzzurroGoNear.png" alt="System Architecture" width="80%">
-</p>
-
-### Main Components:
-
-1. **User Interface**: The interaction point for the end user, used to send commands and receive feedback from the system.
-  
-2. **Cradlepoint Router**: Acts as an access point for communication between the user interface and the edge computing microservices. Uses protocols such as HTTP and WebRTC for this communication.
-  
-3. **Microservices**: Perform data processing and control algorithms. These services are offloaded to improve system responsiveness and are located on the Cradlepoint router.
-  
-4. **Robot Control System**: Receives sensor data from the robot and sends movement commands. Responsible for processing data from the robot and sending appropriate commands.
-  
-5. **Robot**: The physical device that executes movement commands and captures images or other sensor data. Communicates with the robot control system to send data and receive commands.
-  
-6. **Streaming Server**: Manages the video feed captured by the robot and streams it to the user interface, allowing the user to see what the robot sees in real-time.
-  
-
-### Communication Flows:
-
-- **From User Interface to Cradlepoint Router**:
-  
-  - It indicates communication from the user interface to the Cradlepoint router using HTTP or WebRTC.
-- **From Cradlepoint Router to Microservices**:
-  
-  - It indicates that microservices on the router process data received from the user interface.
-- **From Microservices to Robot Control System**:
-  
-  - It connects the microservices to the robot control system, indicating that processed commands are sent to the control system.
-- **From Robot Control System to Robot**:
-  
-  - It shows communication from the control system to the robot, which receives movement commands.
-- **From Robot to Robot Control System**:
-  
-  - It in the opposite direction shows the flow of sensor data from the robot to the control system.
-- **From Robot to Streaming Server**:
-  
-  - It indicates that video captured by the robot is sent to the streaming server.
-- **From Streaming Server to Cradlepoint Router and User Interface**:
-  
-  - They show the video stream flow from the streaming server to the router and then to the user interface, completing the visual feedback loop.
-
 </details>
 
 ### <a name="interfaces"></a> 3.2 System Interfaces
@@ -245,8 +201,6 @@ The document is organized as follows:
     <summary> Describe the system interfaces.</summary>
     <p></p>
     <p>This subsection details the interfaces between different system components, including hardware and software interfaces.</p>
-    <p><strong>Kurento</strong> is an open-source framework designed for building interactive multimedia applications using WebRTC technology. It serves as a robust media server capable of processing real-time audio and video streams over the web. In our project, we leverage Kurento to facilitate seamless communication and multimedia streaming, enhancing the interactive features and real-time capabilities of our application. Its flexibility and extensive API support enable us to integrate advanced media processing functionalities, ensuring a reliable and scalable solution for our multimedia communication needs.</p>
-    <p>The <strong>Theta Camera</strong>, developed by Ricoh, is a compact and versatile device designed for capturing immersive 360-degree photos and videos. Known for its user-friendly interface and portability, it enables users to easily create and share panoramic content, making it ideal for diverse applications such as virtual tours, event documentation, and immersive storytelling.</p>
 </details>
 
 ### <a name="data"></a> 3.3 System Data
