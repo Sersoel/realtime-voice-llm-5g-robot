@@ -152,7 +152,7 @@ The document is organized as follows:
     <p>To make this process effective, we need to test different LLMs to find the most efficient one based on the architecture we have available:</p>  
     <ol>  
         <li>NVIDIA Jetson Orin Nano (8GB) with JetPack 6.2 (based on Ubuntu 22.04)</li>  
-        <li>Nvidia Quadro P6000 (24GB)</li>    
+        <li>Nvidia Quadro P5000 (16GB)</li>    
     </ol>
     <p>The process of selecting the best LLM is crucial because the main requirement is to achieve a real-time response with the lowest possible latency.</p>  
 </details>  
