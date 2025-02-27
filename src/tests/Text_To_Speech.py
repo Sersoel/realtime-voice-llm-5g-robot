@@ -1,6 +1,6 @@
 # Here the TTS class is implemented. It is used to convert text to speech
 
-'''
+
 ### COQUI ###
 
 import torch
@@ -56,5 +56,3 @@ os.remove(output_audio)
 print("Riproduzione completata.")
 
 print(f"\nTempo impiegato: {length:.2f} secondi")
-
-'''
