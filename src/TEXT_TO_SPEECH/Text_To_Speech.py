@@ -10,8 +10,16 @@ import numpy as np
 import sounddevice as sd
 import os
 import time
+import logging
+import contextlib
+import sys
+import warnings
+
 
 # TODO: retrieve the correct language and then pass it to the tts function
+
+# Reindirizza stderr a /dev/null per evitare qualsiasi output dalla libreria C++
+#sys.stderr = open(os.devnull, 'w')
 
 # Create a sample of a string(str class)
 sample_phrase = "It's a wonderful day!"
@@ -24,16 +32,26 @@ model = "tts_models/multilingual/multi-dataset/your_tts"
 
 start = time.time()
 
+with open(os.devnull, 'w') as fnull, contextlib.redirect_stdout(fnull), contextlib.redirect_stderr(fnull):
+    tts = TTS(model).to(device)
+
 # Init TTS
-tts = TTS(model).to(device)
+# tts = TTS(model).to(device)
+
+output_audio = "/home/lorenzo/Code/SE-PROJECT/SE_ProjectUniGeEricsson/src/TEXT_TO_SPEECH/output.wav"
 
 # Run TTS
 # Speaker_wav parameter is used to choose a voice with which reproduce the output audio
 #wav = tts.tts(text=sample_phrase, speaker_wav="/home/lorenzo/Code/SE_ProjectUniGeEricsson/src/tests/samples/Record3.mp3", language="en")
 # Text to speech to a file
-tts.tts_to_file(text=sample_phrase, language="en", speaker=tts.speakers[1], file_path="/home/lorenzo/Code/SE_ProjectUniGeEricsson/src/tests/samples/output.wav")
+#tts.tts_to_file(text=sample_phrase, language="en", speaker=tts.speakers[1], file_path=output_audio)
 
-output_audio = "/home/lorenzo/Code/SE_ProjectUniGeEricsson/src/tests/samples/output.wav"
+with open(os.devnull, 'w') as fnull, contextlib.redirect_stdout(fnull), contextlib.redirect_stderr(fnull):
+    tts.tts_to_file(text=sample_phrase, language="en", speaker=tts.speakers[1], file_path=output_audio)
+
+# Ripristina sys.stderr dopo la conversione
+sys.stderr = sys.__stderr__
+
 
 # Play the audio
 # Legge il file audio appena generato

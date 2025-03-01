@@ -1,8 +1,9 @@
+'''
 import whisper
 import time
 import warnings
 
-'''
+
 model = whisper.load_model("tiny")
 
 warnings.filterwarnings("ignore", message="FP16 is not supported on CPU; using FP32 instead")
@@ -23,7 +24,6 @@ import whisper
 import time
 import warnings
 import sounddevice as sd
-import numpy as np
 from scipy.io.wavfile import write
 import os
 
