@@ -1,4 +1,5 @@
 '''
+# USING WHISPER TO CONVERT AN AUDIO IN TEXT
 import whisper
 import time
 import warnings
@@ -15,9 +16,9 @@ result = model.transcribe("/home/lorenzo/Code/SE_ProjectUniGeEricsson/src/tests/
 end = time.time()
 length = end - start
 
-print("\nLanugaggio riconosciuto: " + result["language"])
-print("\nTrascrizione dell'audio:" + result["text"])
-print(f"\nTempo impiegato: {length:.2f} secondi")
+print("\nDetected language: " + result["language"])
+print("\nAudio transcription: " + result["text"])
+print(f"\nTime required: {length:.2f} seconds")
 '''
 
 import whisper
@@ -73,39 +74,40 @@ os.remove(audio_file)
 
 
 '''
+# USING Whisper.cpp
 import subprocess
 import os
 
-# Specifica il percorso del file audio
-audio_file = "/home/lorenzo/Code/SE-PROJECT/Files/jfk.mp3"  # Puoi usare anche .wav, .m4a, ecc.
+# Specify the path to the audio file
+audio_file = "/home/lorenzo/Code/SE-PROJECT/Files/jfk.mp3"  # You can also use .wav, .m4a, etc.
 
-# Controlla se il file è in formato .wav, altrimenti lo converte
+# Check if the file is in .wav format, otherwise convert it
 if not audio_file.endswith('.wav'):
     wav_file = audio_file.rsplit('.', 1)[0] + ".wav"
-    print(f"Convertendo {audio_file} in {wav_file}...")
+    print(f"Converting {audio_file} to {wav_file}...")
     subprocess.run(['ffmpeg', '-i', audio_file, '-ar', '16000', '-ac', '1', wav_file])
 else:
     wav_file = audio_file
 
-# Specifica il percorso dell'eseguibile di Whisper.cpp
+# Specify the path to the Whisper.cpp executable
 whisper_executable = "/home/lorenzo/Code/SE-PROJECT/whisper.cpp/build/bin/whisper-cli"
 model_path = "/home/lorenzo/Code/SE-PROJECT/whisper.cpp/models/ggml-tiny.bin"
 
-# Comando per eseguire Whisper.cpp
+# Command to run Whisper.cpp
 command = [
     whisper_executable,
     "-m", model_path,
     "-f", wav_file,
-    "-l", "en",    # Specifica la lingua (es. "it" per l'italiano)
-    "-otxt",       # Output come testo puro
+    "-l", "en",    # Specify the language (e.g., "it" for Italian)
+    "-otxt",       # Output as plain text
     "-t", "2"
 ]
 
-# Esegui il comando e cattura l'output
-print("\nTrascrizione in corso...")
+# Execute the command and capture the output
+print("\nTranscription in progress...")
 result = subprocess.run(command, capture_output=True, text=True)
 
-# Mostra la trascrizione sul terminale
-print("\nTrascrizione dell'audio:")
+# Display the transcription in the terminal
+print("\nAudio transcription:")
 print(result.stdout)
 '''
