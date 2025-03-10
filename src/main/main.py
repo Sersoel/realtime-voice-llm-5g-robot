@@ -36,6 +36,16 @@ def get_input_devices():
     except subprocess.CalledProcessError:
         print("System error: 'pactl list sources' failed.")
         return []
+    
+def microphone_selection(alsa_name):
+    """Find the index of the ALSA device in sounddevice"""
+    devices = sd.query_devices()
+    for i, device in enumerate(devices):
+        if device['max_input_channels'] > 0 and alsa_name in device['name']:
+            print(f"Microphone selected: {device['name']} (index {i})")
+            return i
+    print(f"No devices called {alsa_name}'.")
+    return None
 
 if __name__ == "__main__":
     # Main block: runs when the script is executed directly
@@ -58,6 +68,10 @@ if __name__ == "__main__":
     choice = int(input("\nSeleziona il dispositivo (inserisci numero): "))
     selected_alsa_device = alsa_devices[choice]
 
+    device_index = microphone_selection(selected_alsa_device)
+    if device_index is None:
+        print("Impossible to find the selected device")
+        exit()
     '''
     start = time.time()
 
