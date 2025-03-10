@@ -10,27 +10,53 @@ from openai_model import get_openai_response
 from local_model import get_local_response
 from text_to_speech import text_to_speech
 '''
+
 import time
 import subprocess
-import pulsectl
 import sounddevice as sd
+
+def get_input_devices():
+    """Execute 'pactl list sources' and returns the ALSA name of physical microphones"""
+    try:
+        result = subprocess.run(["pactl", "list", "sources"], capture_output=True, text=True, check=True)
+        lines = result.stdout.splitlines()
+        
+        devices = []
+        current_device = None
+
+        for line in lines:
+            line = line.strip()
+            if line.startswith("Source #"):  # New device
+                current_device = None  
+            elif "alsa.name" in line:  # Find ALSA name
+                current_device = line.split("=", 1)[1].strip().replace('"', '')  # Clean up
+                devices.append(current_device)
+        
+        return devices
+    except subprocess.CalledProcessError:
+        print("System error: 'pactl list sources' failed.")
+        return []
 
 if __name__ == "__main__":
     # Main block: runs when the script is executed directly
 
     # Fetch API key from environment variables
     #OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+    
+    # Find physical devices using PulseAudio
+    alsa_devices = get_input_devices()
+    if not alsa_devices:
+        print("No physical microphones found")
+        exit()
 
+    # List of available microphones
+    print("\nAvailable microphones:")
+    for i, dev in enumerate(alsa_devices):
+        print(f"{i}: {dev}")
 
-    def get_input_devices():
-        with pulsectl.Pulse('python-pulse') as pulse:
-            sources = pulse.source_list()
-            input_sources = [s for s in sources if "monitor" not in s.name.lower()]
-            for i, device in enumerate(input_sources):
-                print(f"Device {i + 1}: {device.description}")
-
-    get_input_devices()
-
+    # Microphone selection
+    choice = int(input("\nSeleziona il dispositivo (inserisci numero): "))
+    selected_alsa_device = alsa_devices[choice]
 
     '''
     start = time.time()
@@ -42,5 +68,5 @@ if __name__ == "__main__":
 
     end = time.time()
     length = end - start
-    print(f"\nTime required: {length:.2f} seconds")
+    print(f"\nTime required: {length:.2f} seconds")'
     '''
