@@ -17,6 +17,7 @@
 | 1.0 | 6 May 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Based on an online meeting with the professor on April 30, 2024. |
 | 1.1 | 27 May 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Revised according to the professor's notes on May 13, 2024. |
 | 2.1 | 22 Feb 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Document updates with the new goal of the project. |
+| 2.2 | 11 Mar 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Revised and updated the functional and non-functional requirements based on March 6th, 2025 meeting with Ericsson. |
 
 ## Table of Contents
 
@@ -49,22 +50,19 @@ This document outlines the user requirements for the GoNear project, detailing t
 | Acronym | Definition |
 | --- | --- |
 | 5G  | The Fifth-Generation Technology Standard for Cellular Networks |
-| LLM | Large Language Model |
-| API | Application Programming Interface |
-| Arduino Programming | Programming Language for Arduino Boards |
-| Docker | Containerization Platform |
-| HTTP | Hypertext Transfer Protocol |
+| Jetson | NVIDIA Jetson (Embedded AI Computing Platform) |
+| RIVA | RIVA is an SDK for building multimodal conversational systems, used for building and deploying AI applications that fuse vision, speech, sensors, and services together. |
+| Nvidia Quadro P5000 | High-performance professional NVIDIA GPU based on the Pascal architecture. |
+| JetPack | NVIDIA JetPack SDK accelerates AI application development. |
 | Innovation Garage Lab | The New Technological Laboratories Baptized by Ericsson within the Three Research And Development Centers Of Genoa, Pisa And Pagani (Salerno) |
 | IoT | Internet of Things |
-| Jetson | NVIDIA Jetson (Embedded AI Computing Platform) |
+| LLM | Large Language Model |
+| API | Application Programming Interface |
+| Docker | Containerization Platform |
 | Python | High-level Programming Language |
-| Serial Port | A Physical Communication Interface that Enables the Transfer of Data between Devices |
-| TCP/IP | Transmission Control Protocol/Internet Protocol |
 | UI  | User Interface |
-| WebRTC | Web Real-Time Communication |
-| YOLO | You Only Look Once (Object Detection Algorithm) |
 | STT | Speech To Text |
-| TTS | Text To Sppech |
+| TTS | Text To Speech |
 
 <a name="references"></a>
 
@@ -80,7 +78,7 @@ This document outlines the user requirements for the GoNear project, detailing t
 
 ### 2.1 Context and Motivation
 
-GoNear is an ongoing project initiated within the Innovation Garage Lab, focusing on developing a self-balanced robot, integrated with hardware components such as Arduino and Jetson, remotely controlled by a VR headset. Leveraging edge computing and 5G connectivity, the project aims to enhance the robot's performance and resilience. The motivation .................
+GoNear is an ongoing project initiated within the Innovation Garage Lab, focusing on developing a self-balanced robot, integrated with hardware components such as Arduino and Jetson, remotely controlled by a VR headset. Leveraging edge computing and 5G connectivity, the project aims to enhance the robot's performance and resilience. The motivation [waiting for Ericsson answer]
 
 **GoNear Project Introduction:**
 
@@ -102,7 +100,7 @@ The project can be divided into three main steps:
 
 1. **Speech To Text (STT)**:
 - Convert speech input to text to be used as a prompt for the LLM.
-- **Preference**: If possible, run STT locally on the Jetson Orin. If not, call APIs to models running on a PC server with Nvidia Quadro P6000 (24 GB).
+- **Preference**: If possible, run STT locally on the Jetson Orin. If not, call APIs to models running on a PC server with Nvidia Quadro P5000 (16 GB).
 - **Alternative**: External API calls to LLMs like ChatGPT (if free of charge).
 2. **Remote LLM Integration**:
 - Call a remote API to process the collected prompt using an open-source LLM.
@@ -154,14 +152,13 @@ The stakeholders involved in the GoNear project include:
 
 | ID  | Description | Priority |
 | --- | --- | --- |
-| 3.2.1 | Implement **Speech to Text (STT)** conversion locally on Jetson Orin or remotely on a PC server with Nvidia Quadro P6000. | M   |
-| 3.2.2 | Call **Remote LLM API** using the text prompt collected from STT. | M   |
+| 3.2.1 | Implement **Speech to Text (STT)** conversion locally on Jetson Orin or remotely on a PC server with Nvidia Quadro P5000. | M   |
+| 3.2.2 | Implement using of different local **LLM Models** for prompts. (alternatively, call a remote LLM API)| M   |
 | 3.2.3 | Implement **Text to Speech (TTS)** conversion locally on Jetson Orin or remotely on the PC server. | M   |
-| 3.2.4 | Provide **Real-time Response** with the lowest latency possible. | M   |
-| 3.2.5 | Support interaction in **multiple languages** (Italian and English). | D   |
-| 3.2.6 | Analyze and **benchmark different STT and TTS models** to identify the best performance and model size. | M   |
-| 3.2.7 | Integrate with the **5G router** for efficient data communication and low latency. | M   |
-| 3.2.8 | Ensure **compatibility** with Jetson Orin Nano SDK 8 GB and JetPack 6.2. | M   |
+| 3.2.4 | Analyze and **benchmark different STT and TTS models** to identify the best performance and model size. | M   |
+| 3.2.5 | Ensure **compatibility** with Jetson Orin Nano SDK 8 GB and JetPack 6.2. | M   |
+| 3.2.6 | Enable conversation **start/stop control** (silence detection, max duration, voice commands). | M   |
+| 3.2.7 | Use **RIVA** (STT & TTS) once GPU resources are available. | O   |
 
 <a name="non-functional-requirements"></a>
 
@@ -169,4 +166,11 @@ The stakeholders involved in the GoNear project include:
 
 | ID  | Description | Priority |
 | --- | --- | --- |
-| 3.3.1 | Design an intuitive graphical user interface (GUI) for easy interaction and configuration. | D   |
+| 3.3.1 | Implement **CLI options** to select input/output devices (microphone, speaker) | M   |
+| 3.3.2 | Implement a **resource monitoring (CPU/GPU/RAM)** with logging for analysis. | M   |
+| 3.3.3 | Provide **Real-time Response** with the lowest latency possible. | M   |
+| 3.3.4 | Allow users to choose **multiple LLM models** (OpenAI, LLaMA, Mistral) via CLI. | D   |
+| 3.3.5 | Include a **Yes/No prompt** for conversation closure in chatbot interactions. | D   |
+| 3.3.6 | Support interaction in **multiple languages** (Italian). | D   |
+| 3.3.7 | Design an intuitive graphical user interface (GUI) for easy interaction and configuration. | E   |
+| 3.3.8 | Keep the architecture open-ended for future integrations (e.g., emotion/gesture). | E   |
