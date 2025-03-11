@@ -1,11 +1,18 @@
 In this directory are references for the document compilation. For example a list of questions and answers can be stored in this directory.
 In this file for each resource a small description must be provided.
 
+| Meeting's Date | Notes |
+| --- | --- |
+| 25 Febraury 2025 | Discussion about the architecture of the project. |
+| 6 March 2025 | [Evaluation of STT, LLM and TTS development by Ericsson.](meetings-report.md#march_sixth)|
+
 ## QUESTIONS FOR ERICSSON:
 1. What is the "context and motivation" of the project? (urs.ms section 2.1)
 2. How do you want to use the display on the robot? (e.g user interface)
 3. Can we have some photos and videos of the robot? Can we have a photo of the internal structure of the robot (we can also design the structure but we need the components)? ("drs.md" section 3)
 4. Do we have assumptions or particular constraints (drs.md section 2.3)?
+
+---
 
 ## USEFUL LINKS FOR THE IMPLEMENTATION (GIVEN BY ERICSSON)
 ## 1. Whisper on Jetson for Real-Time Speech-to-Text  
@@ -50,7 +57,3 @@ In this file for each resource a small description must be provided.
 #### Why is it useful?  
 - Provides a **comprehensive overview** of different solutions available for Speech AI on Jetson.  
 - Helps in understanding **which model to choose** depending on latency and accuracy requirements.  
-
----
-
-These references provide valuable insights into **Speech-to-Text (STT)** and **Text-to-Speech (TTS)** solutions specifically tailored for **NVIDIA Jetson** devices. They are crucial for optimizing the GoNear project's real-time voice interaction system.
