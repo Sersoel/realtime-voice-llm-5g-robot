@@ -78,7 +78,9 @@ This document outlines the user requirements for the GoNear project, detailing t
 
 ### 2.1 Context and Motivation
 
-GoNear is an ongoing project initiated within the Innovation Garage Lab, focusing on developing a self-balanced robot, integrated with hardware components such as Arduino and Jetson, remotely controlled by a VR headset. Leveraging edge computing and 5G connectivity, the project aims to enhance the robot's performance and resilience. The motivation [waiting for Ericsson answer]
+GoNear is an ongoing project initiated within the Innovation Garage Lab, focusing on developing a self-balanced robot, integrated with hardware components such as Arduino and Jetson, remotely controlled by a VR headset. Leveraging edge computing and 5G connectivity, the project aims to enhance the robot’s performance and resilience. 
+
+This project is focused on making natural language interaction a key feature, which is crucial for expanding the robot’s potential applications. Built as a platform for research and experimentation, the robot enables continuous development and the exploration of new possibilities.
 
 **GoNear Project Introduction:**
 
