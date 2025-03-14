@@ -207,7 +207,7 @@ The document is organized as follows:
     <summary> Describe the system architecture in detail.</summary>
     <p></p>
     <p>The system architecture is described by the following image: </p>
-    <img src="docs/drs/imgs/Robot_Components.png" alt="System components">
+    <img src="https://github.com/mnarizzano/se24-p23/blob/dev/docs/drs/imgs/Robot_Components.png" alt="System components">
 </details>
 
 ### <a name="interfaces"></a> 3.2 System Interfaces
@@ -216,7 +216,7 @@ The document is organized as follows:
     <summary> Describe the system interfaces.</summary>
     <p></p>
     <p>The system interface is described by the following image:</p>
-    <img src="docs/drs/imgs/System_Architecture.png" alt="System interface">
+    <img src="https://github.com/mnarizzano/se24-p23/blob/dev/docs/drs/imgs/System_Architecture.png" alt="System interface">
 </details>
 
 ### <a name="data"></a> 3.3 System Data
