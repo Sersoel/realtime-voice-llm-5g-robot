@@ -1,10 +1,10 @@
-## GoNear - EDGE COMPUTING FOR 5G REMOTELY CONTROLLED ROBOT
+## GoNear - REAL-TIME VOICE INTERACTION WITH LLM FOR 5G ROBOT
 
 ## Design Requirement Specification Document
 
 DIBRIS – Università di Genova, Scuola Politecnica, Software Engineering (80154)
 
-<div align='right'> <b> Authors </b> <br> Chiara Bertolotti <br> Lorenzo Mesi <br> Soheil Samadian </div>
+<div align='left'> <b> Authors </b> <br> Chiara Bertolotti <br> Lorenzo Mesi <br> Soheil Samadian </div>
 
 ### REVISION HISTORY
 
@@ -13,6 +13,7 @@ DIBRIS – Università di Genova, Scuola Politecnica, Software Engineering (8015
 | 1.0 | 6 May 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Based on an online meeting with the professor on April 30, 2024. |
 | 1.1 | 27 May 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Revised according to the professor's notes on May 13, 2024. |
 | 2.1 | 22 Feb 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Document updates with the new goal of the project. |
+| 2.2 | 14 Mar 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Final drs version uploaded |
 
 
 ## Table of Content
@@ -67,23 +68,19 @@ DIBRIS – Università di Genova, Scuola Politecnica, Software Engineering (8015
 | Acronym | Definition |
 | --- | --- |
 | 5G  | The Fifth-Generation Technology Standard for Cellular Networks |
-| LLM | Large Language Model |
-| API | Application Programming Interface |
-| Arduino Programming | Programming Language for Arduino Boards |
-| Docker | Containerization Platform |
-| HTTP | Hypertext Transfer Protocol |
+| Jetson | NVIDIA Jetson (Embedded AI Computing Platform) |
+| RIVA | RIVA is an SDK for building multimodal conversational systems, used for building and deploying AI applications that fuse vision, speech, sensors, and services together. |
+| Nvidia Quadro P5000 | High-performance professional NVIDIA GPU based on the Pascal architecture. |
+| JetPack | NVIDIA JetPack SDK accelerates AI application development. |
 | Innovation Garage Lab | The New Technological Laboratories Baptized by Ericsson within the Three Research And Development Centers Of Genoa, Pisa And Pagani (Salerno) |
 | IoT | Internet of Things |
-| Jetson | NVIDIA Jetson (Embedded AI Computing Platform) |
+| LLM | Large Language Model |
+| API | Application Programming Interface |
+| Docker | Containerization Platform |
 | Python | High-level Programming Language |
-| Serial Port | A Physical Communication Interface that Enables the Transfer of Data between Devices |
-| TCP/IP | Transmission Control Protocol/Internet Protocol |
 | UI  | User Interface |
-| WebRTC | Web Real-Time Communication |
-| YOLO | You Only Look Once (Object Detection Algorithm) |
 | STT | Speech To Text |
-| TTS | Text To Sppech |
-
+| TTS | Text To Speech |
 
 </details>
 
@@ -93,6 +90,7 @@ DIBRIS – Università di Genova, Scuola Politecnica, Software Engineering (8015
     <summary> Explain how the document is organized.</summary>
     <p></p>
 The document is organized as follows:
+<p> </p>
 
 1. **Introduction**:
   
@@ -130,9 +128,7 @@ The document is organized as follows:
     <p></p>
     <p>This subsection lists the documents, web pages, and other sources of information referred to in this document.</p>
     <ul>
-         <li>https://wiki.seeedstudio.com/Edge/NVIDIA_Jetson/Application/Generative_AI/Whisper_on_Jetson_for_Real_Time_Speech_to_Text/</li>
-        <li>https://www.cytron.io/tutorial/nvidia-jetson-orin-nanotext-to-speech-synthesis-with-f5-tts?srsltid=AfmBOopnco3KXJP-Fg5Y-n3QnsoBD-mC4a2nOQBS3RYeiBLOfPle5rBt</li>
-        <li>https://jetsonhacks.com/2023/08/07/speech-ai-on-nvidia-jetson-tutorial/</li>
+         <li>[GONER presentation about robot's architecture](GoNear_architecture.pdf)</li>
     </ul>
 </details>
 
@@ -149,12 +145,15 @@ The document is organized as follows:
         <li><strong>Remote API Call:</strong> Send the collected text prompt to a remote LLM via an API call for processing.</li>  
         <li><strong>Text to Speech (TTS):</strong> Convert the LLM's textual response into speech to provide an audible reply from the robot.</li>  
     </ol>  
-    <p>To make this process effective, we need to test different LLMs to find the most efficient one based on the architecture we have available:</p>  
+    <p>To make this process effective, we need to test different STT and TTS libraries and LLMs to find the most efficient, based on the architecture we have available:</p>  
     <ol>  
         <li>NVIDIA Jetson Orin Nano (8GB) with JetPack 6.2 (based on Ubuntu 22.04)</li>  
         <li>Nvidia Quadro P5000 (16GB)</li>    
     </ol>
-    <p>The process of selecting the best LLM is crucial because the main requirement is to achieve a real-time response with the lowest possible latency.</p>  
+    <p>The process of selecting the best LLM is crucial because the main requirement is to achieve a real-time response with the lowest possible latency.</p>
+    <p>The solution will be delivered as a Docker file containing all the requirements and dependencies necessary to execute the python files. For each step a python file is creted
+    to develop the STT, LLM request and TTS functionalities.</p>
+    
 </details>  
 
 ### <a name="tech"></a> 2.2 Technologies Used
@@ -162,23 +161,22 @@ The document is organized as follows:
 <details>  
     <summary>Describe the overall architecture and the technologies used.</summary>  
     <p></p>
-    <p>The project is designed using a <strong>microservices architecture</strong>, where each core functionality—Speech-to-Text (STT), Language Model Processing (LLM), and Text-to-Speech (TTS)—is encapsulated within its own independent Docker container. This modular approach allows for separate development, testing, and scaling of each component while ensuring efficient communication between them.</p>  
+    <p>The project is designed using a <strong>monolite structure</strong>, where the Speech-to-Text (STT), Language Model Processing (LLM), and Text-to-Speech (TTS) functionalities are called by the main python file. Everything is encapsulated within a single Docker container in which all the dependencies are installed, in order to facilitate the execution of the whole architecture.</p>  
     <p>Once each service is built and containerized, <strong>Docker Compose</strong> is used to orchestrate and interconnect the containers, allowing them to communicate seamlessly using REST APIs (via FastAPI) or gRPC for lower latency. This setup ensures a structured, scalable, and maintainable system that can be easily deployed across various environments, including:</p>  
     <ul>
-        <li><strong>Hardware:</strong> NVIDIA Jetson Orin Nano, high-performance PC servers with GPUs (e.g., Nvidia Quadro P6000).</li>  
+        <li><strong>Hardware:</strong> NVIDIA Jetson Orin Nano, high-performance PC servers with GPUs (e.g., Nvidia Quadro P5000).</li>  
         <li><strong>Software:</strong> Local development environments, cloud-based servers, and edge computing platforms.</li>  
     </ul>
-    <p>By <strong>isolating each service</strong> within its own container, the architecture ensures:</p>
+    <p>By <strong>isolating the project</strong> within a Docker container, the architecture ensures:</p>
     <ul>
-        <li><strong>Portability:</strong> The system can be deployed and run consistently across different platforms.</li>  
-        <li><strong>Scalability:</strong> Each service can be optimized or replaced independently without affecting the entire pipeline.</li>  
-        <li><strong>Flexibility:</strong> Supports both cloud and on-premise execution, adapting to different computing resources.</li>  
+        <li><strong>Isolated and reproducible environment:</strong> Docker creates an identical development environment between different team members, eliminating problems of compatibility between operating systems and dependencies.</li>  
+        <li><strong>Portability:</strong> A Docker project can run on any machine that supports Docker, regardless of the underlying operating system.</li>  
+        <li><strong>Security:</strong> The isolation of the container reduces the risk of conflicts with the host operating system or other installed software.</li>  
     </ul>
     <p><strong>The main technologies used are:</strong></p>
     <ol>  
-        <li>Docker & Docker Compose – For containerization and microservice orchestration.</li>  
-        <li>Python – The primary programming language for implementing the STT, LLM, and TTS services.</li>  
-        <li>FastAPI – A high-performance web framework for REST API communication between services.</li>  
+        <li>Python – The primary programming language for implementing the STT, LLM, and TTS services.</li>
+        <li>Docker & Docker Compose – For containerization and microservice orchestration.</li>    
         <li>gRPC (optional) – To enable low-latency communication where necessary.</li>  
     </ol>
     <p>This approach ensures <strong>efficient real-time processing</strong> of speech input while maintaining a highly modular and adaptable system architecture.</p>  
@@ -190,7 +188,9 @@ The document is organized as follows:
     <summary> Describe the assumptions and constraints of the project.</summary>
     <p></p>
     <p>This section outlines the assumptions and constraints that affect the design and implementation of the GoNear project. These may include hardware limitations, network conditions, and other environmental factors.</p> 
-    <p> If possible it’s preferred to interact with the robot in different languages like Italian or English. The main requisite is to have a real time response with the lower latency as possible, using our jetson Orin Nano SDK 8 GB with jetpack 6.2 (based on ubuntu 22.04). If possible it’s preferred to run the STT and TTS locally on the Jetson Orin 8 GB, if it is not possible, then calling API toward the models running on our PC server having a Nvidia Quadro P6000 card with 24 GB, together with the LLM (open source).</p>
+        <li>The main requirement is to have a real-time response with the lowest latency possible.</li>
+        <li>The system uses a Jetson Orin Nano SDK 8 GB with JetPack 6.2 (based on Ubuntu 22.04).</li>
+        <li>If possible, Speech-to-Text (STT) and Text-to-Speech (TTS) should run locally on the Jetson Orin 8 GB. If local execution is not feasible, the system should call APIs toward models running on a PC server equipped with an Nvidia Quadro P5000 card (16 GB), alongside the open-source LLM.</li>
 </details>
 
 ## <a name="system-overview"></a> 3 System Overview
@@ -198,7 +198,7 @@ The document is organized as follows:
 <details> 
     <summary> Provide a summary of the system overview.</summary>
     <p></p>
-    <p>This section gives a high-level overview of the GoNear system, including its architecture, interfaces, and data management.</p>
+    <p>The system in which the project runs is a Jetson Orin Nano SDK 8 GB with JetPack 6.2 (based on Ubuntu 22.04) located in the robot itself, which is also equiped with a MICROPHONE to capture the input voice and a SPEAKER to reproduce the response generated by the LLM.</p>
 </details>
 
 ### <a name="architecture"></a> 3.1 System Architecture
@@ -206,7 +206,8 @@ The document is organized as follows:
 <details> 
     <summary> Describe the system architecture in detail.</summary>
     <p></p>
-    <p>This subsection provides a detailed description of the system architecture, including the various components and their interactions.</p>
+    <p>The system architecture is described by the following image: </p>
+    <img src="docs/drs/imgs/Robot_Components.png" alt="System components">
 </details>
 
 ### <a name="interfaces"></a> 3.2 System Interfaces
@@ -214,7 +215,8 @@ The document is organized as follows:
 <details> 
     <summary> Describe the system interfaces.</summary>
     <p></p>
-    <p>This subsection details the interfaces between different system components, including hardware and software interfaces.</p>
+    <p>The system interface is described by the following image:</p>
+    <img src="docs/drs/imgs/System_Architecture.png" alt="System interface">
 </details>
 
 ### <a name="data"></a> 3.3 System Data
@@ -222,7 +224,7 @@ The document is organized as follows:
 <details> 
     <summary> Describe the data used in the system.</summary>
     <p></p>
-    <p>This subsection describes the data used in the system, including inputs, outputs, and data flow between components.</p>
+    <p>The system interface is described by the following image:</p>
 </details>
 
 #### <a name="inputs"></a> 3.3.1 System Inputs
