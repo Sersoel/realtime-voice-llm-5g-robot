@@ -128,7 +128,7 @@ The document is organized as follows:
     <p></p>
     <p>This subsection lists the documents, web pages, and other sources of information referred to in this document.</p>
     <ul>
-         <li>[GONER presentation about robot's architecture](GoNear_architecture.pdf)</li>
+         <li><a href="./GoNear_architecture.pdf">GoNear presentation about robot's architecture</a></li>
     </ul>
 </details>
 
