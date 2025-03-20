@@ -2,7 +2,7 @@
 # We're looking for a new TTS.
 # We tried another Coqui's model, the xtts_v2's model, but it doesn't work.
 
-# IMPORTANT: If we want to receive the stt() output correctly we need to add 'return result['text']' in the speech_to_text.py (also, do the same for the language)
+# IMPORTANT - READ BEFORE RUNNING: If we want to receive the stt() output correctly we need to add 'return result['text']' in the speech_to_text.py (also, do the same for the language)
 
 import time
 import threading
