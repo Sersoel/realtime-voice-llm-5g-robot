@@ -1,2 +1,3 @@
 src/LLM_REQUEST/Meta-Llama-3-8B-Instruct.Q4_K_M.gguf
 src/LLM_REQUEST/Mistral-7b-chat-finetune-veechan.Q4_K_M.gguf
+tts_env/
