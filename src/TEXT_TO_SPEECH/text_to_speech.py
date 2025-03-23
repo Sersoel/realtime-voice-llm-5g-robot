@@ -23,7 +23,6 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from SPEECH_TO_TEXT.speech_to_text import stt  # Import the stt function from the speech_to_text.py module
 
-
 # Function that handles text-to-speech conversion
 def text_to_speech(response, language):
     start = time.time()
@@ -56,7 +55,7 @@ def text_to_speech(response, language):
     print("Playback completed.")
 
 # Function to get user response with a timeout
-def get_user_response_with_timeout(timeout=10):
+def get_user_response_with_timeout(timeout=20):
     response = None
 
     def get_response():
@@ -81,44 +80,72 @@ def get_user_response_with_timeout(timeout=10):
 
 # Function to ask the user about their satisfaction
 def ask_user_satisfaction(language):
-    response = get_user_response_with_timeout(timeout=10)
+    response = get_user_response_with_timeout(timeout=20)
 
+    # If the response is None or empty, inform the user that they were too slow
     if not response or response.strip() == "":
         print(f"User response (cleaned): {response}")  # Debug
-        text_to_speech("I didn't hear your response in time. Please respond quickly next time.", "en")
+        text_to_speech("I didn't hear your response in time. Please respond quickly next time.", language)
         return
 
     # Clean the response
     response = response.strip().lower().translate(str.maketrans('', '', string.punctuation))
 
     if response == "yes":
-        return
+        text_to_speech("Ok, do you need something else?", language)
+        handle_follow_up(language)  # Called to handle the follow-up response
+
     elif response == "no":
-        text_to_speech("Ok, tell me again!", language) 
-        return main(language)
+        text_to_speech("Ok, tell me again!", language)
+        handle_follow_up(language)  # Called to handle the follow-up response
+
     else:
         text_to_speech("I didn't understand. Yes or No?", language)
-        return ask_user_satisfication(language)
+        return ask_user_satisfaction(language)  # Repeats the response check
 
-# Main function to control the flow
+
+def handle_follow_up(language):
+    # Asks if the user wants to continue
+    follow_up_response = get_user_response_with_timeout(timeout=20)
+
+    # If the response is None or empty, inform the user
+    if not follow_up_response or follow_up_response.strip() == "":
+        print(f"User response (cleaned): {follow_up_response}")  # Debug
+        text_to_speech("I didn't hear your response in time. Please respond quickly next time.", language)
+        return
+
+    follow_up_response = follow_up_response.strip().lower().translate(str.maketrans('', '', string.punctuation))
+
+    if follow_up_response and follow_up_response == "yes":
+        text_to_speech("Great! Tell me more.", language)
+        return main(language)  # Ask for another response
+    elif follow_up_response and follow_up_response == "no":
+        text_to_speech("Alright, have a great day!", language)
+        return  # End the program
+    else:
+        text_to_speech("I didn't understand. Please answer with Yes or No.", language)
+        return handle_follow_up(language)  # Asks again for a valid response
+
 def main(language):
-    # response_text = "Hi, the sun is yellow." 
-    # We're simulating the LLM's first answer. We can also give the possibility to the user to insert it as follow:
-    response_text = input("Simul resp LLM: ")
+    # Get the audio transcription from the stt() function as the initial response
+    # print("Listening for the initial response from the user...")
+    response_text = input("Simulated LLM response: ")
 
     if response_text is None or response_text.strip() == "":
         text_to_speech("I didn't catch that. Please try again.", language)
         return main(language)
 
-    print(f"Transcribed response: {response_text}") # Debug
+    print(f"Transcribed response: {response_text}")
     text_to_speech(response_text, language)
 
+    # If the transcribed response ends with "?", consider it a question and start again with teh flow (STT -> LLM -> TTS)
     if response_text.strip().endswith("?"):
-        main(language)  
+        print("Detected question. Listening for follow-up answer...")
+        return main(language)
     else:
-        text_to_speech("Are you satisfied with my answer?", language)
+        text_to_speech("Are you satisfied with my answer? Please answer yes or no.", language)
         ask_user_satisfaction(language)
 
 if __name__ == "__main__":
-    language = "en"
+    language = "en"  # We'll pass the correct language from STT
     main(language)
