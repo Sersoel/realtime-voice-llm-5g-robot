@@ -1,14 +1,13 @@
 import sys
+import os
 
-sys.path.insert(1, '/home/lorenzo/Code/SE-PROJECT/se24-p23/src/SPEECH_TO_TEXT')
-sys.path.insert(1, '/home/lorenzo/Code/SE-PROJECT/se24-p23/src/LLM_REQUEST')
-sys.path.insert(1, '/home/lorenzo/Code/SE-PROJECT/se24-p23/src/TEXT_TO_SPEECH')
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 '''
-from speech_to_text import stt
-from openai_model import get_openai_response
-from local_model import get_local_response
-from text_to_speech import text_to_speech
+from SPEECH_TO_TEXT.speech_to_text import stt
+from TEXT_TO_SPEECH.text_to_speech import text_to_speech
+from LLM_REQUEST.openai_model import get_openai_response
+from LLM_REQUEST.local_model import get_local_response
 '''
 
 import time
@@ -23,14 +22,18 @@ def get_input_devices():
         
         devices = []
         current_device = None
+        is_input_device = False
 
         for line in lines:
             line = line.strip()
             if line.startswith("Source #"):  # New device
-                current_device = None  
-            elif "alsa.name" in line:  # Find ALSA name
+                current_device = None
+            elif line.startswith("Name") and "input" in line:
+                is_input_device = True
+            elif "alsa.card_name" in line and is_input_device:  # Find ALSA name
                 current_device = line.split("=", 1)[1].strip().replace('"', '')  # Clean up
                 devices.append(current_device)
+            
         
         return devices
     except subprocess.CalledProcessError:
@@ -45,12 +48,15 @@ def get_output_devices():
         
         devices = []
         current_device = None
+        is_output_device = False
 
         for line in lines:
             line = line.strip()
             if line.startswith("Sink #"):  # New device
-                current_device = None  
-            elif "alsa.name" in line:  # Find ALSA name
+                current_device = None
+            elif line.startswith("Name") and "output" in line:
+                is_output_device = True
+            elif "alsa.card_name" in line and is_output_device:  # Find ALSA name
                 current_device = line.split("=", 1)[1].strip().replace('"', '')  # Clean up
                 devices.append(current_device)
         
@@ -63,10 +69,10 @@ def input_device_selection(alsa_name):
     """Find the index of the ALSA device in sounddevice"""
     devices = sd.query_devices()
     for i, device in enumerate(devices):
-        if device['max_input_channels'] > 0 and alsa_name in device['name']:
+        if alsa_name in device['name']:
             print(f"Microphone selected: {device['name']} (index {i})")
-            return i
-    print(f"No devices called {alsa_name}'.")
+            return device['name']
+    print(f"No devices called '{alsa_name}'.")
     return None
 
 def output_device_selection(alsa_name):
@@ -75,7 +81,7 @@ def output_device_selection(alsa_name):
     for i, device in enumerate(devices):
         if device['max_output_channels'] > 0 and alsa_name in device['name']:
             print(f"Output device selected: {device['name']} (index {i})")
-            return i
+            return device['name']
     print(f"No output devices called '{alsa_name}'.")
     return None
 
@@ -100,8 +106,8 @@ if __name__ == "__main__":
     choice = int(input("\nSeleziona il dispositivo (inserisci numero): "))
     selected_alsa_device = input_devices[choice]
 
-    device_index = input_device_selection(selected_alsa_device)
-    if device_index is None:
+    input_device_selected = input_device_selection(selected_alsa_device)
+    if input_device_selected is None:
         print("Impossible to find the selected device")
         exit()
 
@@ -121,10 +127,12 @@ if __name__ == "__main__":
     choice = int(input("\nSeleziona il dispositivo di output (inserisci numero): "))
     selected_output_device = output_devices[choice]
 
-    output_device_index = output_device_selection(selected_output_device)
-    if output_device_index is None:
+    output_device_selected = output_device_selection(selected_output_device)
+    if output_device_selected is None:
         print("Impossible to find the selected output device")
         exit()
+
+    sd.default.device = (input_device_selected, output_device_selected)
 
     '''
     start = time.time()
