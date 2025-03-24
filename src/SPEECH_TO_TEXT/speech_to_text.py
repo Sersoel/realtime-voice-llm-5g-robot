@@ -4,14 +4,17 @@ import warnings
 import sounddevice as sd
 from scipy.io.wavfile import write
 import os
+import webrtcvad # installed with pip install webrtcvad
+import numpy as np
 
-# TODO 1: fix the audio is too short
 
 def stt():
+    
     # Recording setup
-    SAMPLE_RATE = 18000  # Sample rate required by Whisper
-    DURATION = 5         # Recoridng duration in seconds
-    FILENAME = "temp_recording.wav" # Temporary audio file
+    SAMPLE_RATE = 16000  # Sample rate required by webrtcvad
+    FRAME_DURATION_MS = 30  # Frame duration in milliseconds
+    FRAME_SIZE = int(SAMPLE_RATE * FRAME_DURATION_MS / 1000)  # Frame size in samples
+    FILENAME = "temp_recording.wav"  # Temporary audio file
 
     # Whisper model loading
     model = whisper.load_model("tiny")
@@ -19,20 +22,39 @@ def stt():
     # Ignore warnings
     warnings.filterwarnings("ignore", message="FP16 is not supported on CPU; using FP32 instead")
 
-    def record_audio(duration, sample_rate):
-        """ Record microphone audio """
-        print("\nStart recording... Say something!")
-        recording = sd.rec(int(duration * sample_rate), samplerate=sample_rate, channels=1, dtype='float32')
-        sd.wait()  # Wait until recording is finished
-        print("Recording completed")
+    # Initialize VAD
+    vad = webrtcvad.Vad()
+    vad.set_mode(1)  # Set aggressiveness mode (0-3)
 
-        # Save the recorded audio to a temporary wav file
-        write(FILENAME, sample_rate, recording)
+    def record_audio():
+        """ Record microphone audio until silence is detected """
+        print("\nStart recording... Say something!")
+        # Wait one second before recording
+        time.sleep(1)
+        recording = []
+        silence_frames = 0
+        max_silence_frames = 10  # Number of silence frames to stop recording
+
+        with sd.InputStream(samplerate=SAMPLE_RATE, channels=1, dtype='int16', blocksize=FRAME_SIZE) as stream:
+            while True:
+                frame, _ = stream.read(FRAME_SIZE)
+                recording.append(frame)
+                is_speech = vad.is_speech(frame.tobytes(), SAMPLE_RATE)
+                if not is_speech:
+                    silence_frames += 1
+                else:
+                    silence_frames = 0
+
+                if silence_frames >= max_silence_frames:
+                    print("Recording completed")
+                    break
+
+        recording = np.concatenate(recording, axis=0)
+        write(FILENAME, SAMPLE_RATE, recording)
         return FILENAME
 
-    #while True:
     # Record audio from microphone
-    audio_file = record_audio(DURATION, SAMPLE_RATE)
+    audio_file = record_audio()
 
     start = time.time()
 
