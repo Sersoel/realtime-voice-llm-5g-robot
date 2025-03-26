@@ -18,12 +18,23 @@ import sys
 import os
 import string
 import subprocess
+from googletrans import Translator  # Import Google Translate API
 
 # Add the main folder (src) to the Python search path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from SPEECH_TO_TEXT.speech_to_text import stt  # Import the stt function from the speech_to_text.py module
-from LLM_REQUEST.local_model import get_local_response
+
+translator = Translator()  # Initialize the translator
+
+def translate_text(text, target_language):
+    """Translate text into the target language."""
+    try:
+        translated = translator.translate(text, dest=target_language)
+        return translated.text
+    except Exception as e:
+        print(f"Translation error: {e}")
+        return text  # If translation fails, return the original text
 
 # Function that handles text-to-speech conversion
 def text_to_speech(response, language):
@@ -31,7 +42,7 @@ def text_to_speech(response, language):
 
     # Create the audio file using gTTS
     tts = gTTS(text=response, lang=language)
-    output_audio = "/home/chiaberta/se24-p23/src/TEXT_TO_SPEECH/output.mp3"
+    output_audio = "/home/chiaberta/se24-p23/src/main/TEXT_TO_SPEECH/output.mp3"
     tts.save(output_audio)
 
     # Convert the MP3 file in WAV (gTTS generates MP3)
@@ -82,48 +93,47 @@ def get_user_response_with_timeout(timeout=20):
 
 # Function to ask the user about their satisfaction
 def ask_user_satisfaction(language):
+    """Ask the user if they are satisfied with the response."""
     response = get_user_response_with_timeout(timeout=20)
 
-    # If the response is None or empty, inform the user that they were too slow
     if not response or response.strip() == "":
-        print(f"User response (cleaned): {response}")  # Debug
-        text_to_speech("I didn't hear your response in time. Please respond quickly next time.", language)
+        print(f"User response (cleaned): {response}")
+        text_to_speech(translate_text("I didn't hear your response in time. Please respond quickly next time.", language), language)
         return
 
-    # Clean the response
     response = response.strip().lower().translate(str.maketrans('', '', string.punctuation))
+    yes_translated = translate_text("yes", language).lower()
+    no_translated = translate_text("no", language).lower()
 
-    if response == "yes":
-        text_to_speech("Ok, do you need something else?", language)
-        handle_follow_up(language)  # Called to handle the follow-up response
-
-    elif response == "no":
-        text_to_speech("Ok, tell me again!", language)
-        handle_follow_up(language)  # Called to handle the follow-up response
-
+    if response == yes_translated:
+        text_to_speech(translate_text("Ok, do you need something else?", language), language)
+        handle_follow_up(language)
+    elif response == no_translated:
+        text_to_speech(translate_text("Ok, tell me again!", language), language)
+        handle_follow_up(language)
     else:
-        text_to_speech("I didn't understand. Yes or No?", language)
-        return ask_user_satisfaction(language)  # Repeats the response check
-
+        text_to_speech(translate_text("I didn't understand. Yes or No?", language), language)
+        return ask_user_satisfaction(language)
 
 def handle_follow_up(language):
-    # Asks if the user wants to continue
+    """Handle follow-up interactions."""
     follow_up_response = get_user_response_with_timeout(timeout=20)
 
-    # If the response is None or empty, inform the user
     if not follow_up_response or follow_up_response.strip() == "":
-        print(f"User response (cleaned): {follow_up_response}")  # Debug
-        text_to_speech("I didn't hear your response in time. Please respond quickly next time.", language)
+        print(f"User response (cleaned): {follow_up_response}")
+        text_to_speech(translate_text("I didn't hear your response in time. Please respond quickly next time.", language), language)
         return
 
     follow_up_response = follow_up_response.strip().lower().translate(str.maketrans('', '', string.punctuation))
+    yes_translated = translate_text("yes", language).lower()
+    no_translated = translate_text("no", language).lower()
 
-    if follow_up_response and follow_up_response == "yes":
-        text_to_speech("Great! Tell me more.", language)
+    if follow_up_response == yes_translated:
+        text_to_speech(translate_text("Great! Tell me more.", language), language)
         return subprocess.run(["python", "main.py"])  # Ask for another response
-    elif follow_up_response and follow_up_response == "no":
-        text_to_speech("Alright, have a great day!", language)
-        return  # End the program
+    elif follow_up_response == no_translated:
+        text_to_speech(translate_text("Alright, have a great day!", language), language)
+        return
     else:
-        text_to_speech("I didn't understand. Please answer with Yes or No.", language)
-        return handle_follow_up(language)  # Asks again for a valid response
+        text_to_speech(translate_text("I didn't understand. Please answer with Yes or No.", language), language)
+        return handle_follow_up(language)

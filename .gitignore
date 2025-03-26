@@ -1,6 +1,6 @@
 src/LLM_REQUEST/Meta-Llama-3-8B-Instruct.Q4_K_M.gguf
 src/LLM_REQUEST/Mistral-7b-chat-finetune-veechan.Q4_K_M.gguf
-tts_env/
+src/main/env/
 src/main/LLM_REQUEST/Meta-Llama-3-8B-Instruct.Q4_K_M.gguf
 src/main/uv.lock
 src/main/__pycache__/main.cpython-310.pyc
