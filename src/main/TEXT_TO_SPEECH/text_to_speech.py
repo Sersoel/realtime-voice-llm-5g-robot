@@ -17,11 +17,13 @@ import torch
 import sys
 import os
 import string
+import subprocess
 
 # Add the main folder (src) to the Python search path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from SPEECH_TO_TEXT.speech_to_text import stt  # Import the stt function from the speech_to_text.py module
+from LLM_REQUEST.local_model import get_local_response
 
 # Function that handles text-to-speech conversion
 def text_to_speech(response, language):
@@ -118,34 +120,10 @@ def handle_follow_up(language):
 
     if follow_up_response and follow_up_response == "yes":
         text_to_speech("Great! Tell me more.", language)
-        return main(language)  # Ask for another response
+        return subprocess.run(["python", "main.py"])  # Ask for another response
     elif follow_up_response and follow_up_response == "no":
         text_to_speech("Alright, have a great day!", language)
         return  # End the program
     else:
         text_to_speech("I didn't understand. Please answer with Yes or No.", language)
         return handle_follow_up(language)  # Asks again for a valid response
-
-def main(language):
-    # Get the audio transcription from the stt() function as the initial response
-    # print("Listening for the initial response from the user...")
-    response_text = input("Simulated LLM response: ")
-
-    if response_text is None or response_text.strip() == "":
-        text_to_speech("I didn't catch that. Please try again.", language)
-        return main(language)
-
-    print(f"Transcribed response: {response_text}")
-    text_to_speech(response_text, language)
-
-    # If the transcribed response ends with "?", consider it a question and start again with teh flow (STT -> LLM -> TTS)
-    if response_text.strip().endswith("?"):
-        print("Detected question. Listening for follow-up answer...")
-        return main(language)
-    else:
-        text_to_speech("Are you satisfied with my answer? Please answer yes or no.", language)
-        ask_user_satisfaction(language)
-
-if __name__ == "__main__":
-    language = "en"  # We'll pass the correct language from STT
-    main(language)

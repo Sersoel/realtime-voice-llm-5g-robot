@@ -1,14 +1,14 @@
 import sys
 import os
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__))))
 
-'''
+
 from SPEECH_TO_TEXT.speech_to_text import stt
-from TEXT_TO_SPEECH.text_to_speech import text_to_speech
+from TEXT_TO_SPEECH.text_to_speech import text_to_speech, ask_user_satisfaction
 from LLM_REQUEST.openai_model import get_openai_response
 from LLM_REQUEST.local_model import get_local_response
-'''
+
 
 import time
 import subprocess
@@ -85,6 +85,23 @@ def output_device_selection(alsa_name):
     print(f"No output devices called '{alsa_name}'.")
     return None
 
+def main_llm_tts(response_text, language):
+
+    if response_text is None or response_text.strip() == "":
+        text_to_speech("I didn't catch that. Please try again.", language)
+        return main_llm_tts(response_text, language)
+
+    print(f"Transcribed response: {response_text}")
+    text_to_speech(response_text, language)
+
+    # If the transcribed response ends with "?", consider it a question and start again with teh flow (STT -> LLM -> TTS)
+    if response_text.strip().endswith("?"):
+        print("Detected question. Listening for follow-up answer...")
+        return main_llm_tts(response_text, language)
+    else:
+        text_to_speech("Are you satisfied with my answer? Please answer yes or no.", language)
+        ask_user_satisfaction(language)
+
 if __name__ == "__main__":
     # Main block: runs when the script is executed directly
 
@@ -132,17 +149,17 @@ if __name__ == "__main__":
         print("Impossible to find the selected output device")
         exit()
 
-    sd.default.device = (input_device_selected, output_device_selected)
+    #sd.default.device = (input_device_selected, output_device_selected)
 
-    '''
+    
     start = time.time()
 
     transcipted_audio, language = stt()
     #response = get_openai_response(transcipted_audio, OPENAI_API_KEY)
-    response = get_local_response()
-    text_to_speech(response, language)
+    response = get_local_response(transcipted_audio)
+    main_llm_tts(response, language)
 
     end = time.time()
     length = end - start
-    print(f"\nTime required: {length:.2f} seconds")'
-    '''
+    print(f"\nTime required: {length:.2f} seconds")
+    
