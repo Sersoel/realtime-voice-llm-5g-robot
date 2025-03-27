@@ -71,3 +71,5 @@ def stt():
 
     # Remove the temporary audio file
     os.remove(audio_file)
+
+    return result["text"], result["language"]

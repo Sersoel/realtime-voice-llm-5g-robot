@@ -1,18 +1,28 @@
 import sys
 import os
 
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__))))
 
-'''
 from SPEECH_TO_TEXT.speech_to_text import stt
-from TEXT_TO_SPEECH.text_to_speech import text_to_speech
+from TEXT_TO_SPEECH.text_to_speech import text_to_speech, ask_user_satisfaction
 from LLM_REQUEST.openai_model import get_openai_response
 from LLM_REQUEST.local_model import get_local_response
-'''
 
 import time
 import subprocess
 import sounddevice as sd
+from googletrans import Translator  # Import Google Translate API
+
+translator = Translator()  # Initialize the translator
+
+def translate_text(text, target_language):
+    """Translate text into the target language."""
+    try:
+        translated = translator.translate(text, dest=target_language)
+        return translated.text
+    except Exception as e:
+        print(f"Translation error: {e}")
+        return text  # If translation fails, return the original text
 
 def get_input_devices():
     """Execute 'pactl list sources' and returns the ALSA name of physical microphones"""
@@ -85,6 +95,23 @@ def output_device_selection(alsa_name):
     print(f"No output devices called '{alsa_name}'.")
     return None
 
+def main_tts(response_text, language):
+
+    if response_text is None or response_text.strip() == "":
+        text_to_speech(translate_text("I didn't catch that. Please try again.", language), language)
+        return main_tts(response_text, language)
+
+    print(f"Transcribed response: {response_text}")
+    text_to_speech(response_text, language)
+
+    # If the transcribed response ends with "?", consider it a question and start again with teh flow (STT -> LLM -> TTS)
+    if response_text.strip().endswith("?"):
+        print("Detected question. Listening for follow-up answer...")
+        return main_tts(response_text, language)
+    else:
+        text_to_speech(translate_text("Are you satisfied with my answer? Please answer yes or no.", language), language)
+        ask_user_satisfaction(language)
+
 if __name__ == "__main__":
     # Main block: runs when the script is executed directly
 
@@ -132,17 +159,17 @@ if __name__ == "__main__":
         print("Impossible to find the selected output device")
         exit()
 
-    sd.default.device = (input_device_selected, output_device_selected)
+    #sd.default.device = (input_device_selected, output_device_selected)
 
-    '''
+    
     start = time.time()
 
     transcipted_audio, language = stt()
     #response = get_openai_response(transcipted_audio, OPENAI_API_KEY)
-    response = get_local_response()
-    text_to_speech(response, language)
+    response = get_local_response(transcipted_audio)
+    main_tts(response, language)
 
     end = time.time()
     length = end - start
-    print(f"\nTime required: {length:.2f} seconds")'
-    '''
+    print(f"\nTime required: {length:.2f} seconds")
+    
