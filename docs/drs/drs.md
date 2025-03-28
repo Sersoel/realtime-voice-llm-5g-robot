@@ -224,7 +224,8 @@ The document is organized as follows:
 <details> 
     <summary> Describe the data used in the system.</summary>
     <p></p>
-    <p>The system interface is described by the following image:</p>
+    <p>The following image describes the flowchart representing the conversation flow:</p>
+    <img src="https://github.com/mnarizzano/se24-p23/blob/dev/docs/drs/imgs/Flowchart.png" alt="System data">
 </details>
 
 #### <a name="inputs"></a> 3.3.1 System Inputs
