@@ -110,7 +110,7 @@ def ask_user_satisfaction(language):
         handle_follow_up(language)
     elif response == no_translated:
         text_to_speech(translate_text("Ok, tell me again!", language), language)
-        handle_follow_up(language)
+        return subprocess.run(["python", "main.py"])  # Ask for another response
     else:
         text_to_speech(translate_text("I didn't understand. Yes or No?", language), language)
         return ask_user_satisfaction(language)

@@ -14,6 +14,59 @@ import sounddevice as sd
 from googletrans import Translator  # Import Google Translate API
 
 translator = Translator()  # Initialize the translator
+is_new_conversation = True  # Flag to indicate if it's a new conversation
+
+def first_conversation():
+    global is_new_conversation
+    if is_new_conversation:
+        ask_device_preferences()
+        is_new_conversation = False
+
+def ask_device_preferences():
+    global is_new_conversation
+    # Find physical devices using PulseAudio
+    input_devices = get_input_devices()
+    if not input_devices:
+        print("No physical microphones found")
+        exit()
+
+    # List of available microphones
+    print("\nAvailable microphones:")
+    for i, dev in enumerate(input_devices):
+        print(f"{i}: {dev}")
+
+    # Microphone selection
+    choice = int(input("\nSeleziona il dispositivo (inserisci numero): "))
+    selected_alsa_device = input_devices[choice]
+
+    input_device_selected = input_device_selection(selected_alsa_device)
+    if input_device_selected is None:
+        print("Impossible to find the selected device")
+        exit()
+
+
+    # Find physical output devices using PulseAudio
+    output_devices = get_output_devices()
+    if not output_devices:
+        print("No physical output devices found")
+        exit()
+    
+    # List of available output devices
+    print("\nAvailable output devices:")
+    for i, dev in enumerate(output_devices):
+        print(f"{i}: {dev}")
+
+    # Output device selection
+    choice = int(input("\nSeleziona il dispositivo di output (inserisci numero): "))
+    selected_output_device = output_devices[choice]
+
+    output_device_selected = output_device_selection(selected_output_device)
+    if output_device_selected is None:
+        print("Impossible to find the selected output device")
+        exit()
+
+    return input_device_selected, output_device_selected
+
 
 def translate_text(text, target_language):
     """Translate text into the target language."""
@@ -107,7 +160,7 @@ def main_tts(response_text, language):
     # If the transcribed response ends with "?", consider it a question and start again with teh flow (STT -> LLM -> TTS)
     if response_text.strip().endswith("?"):
         print("Detected question. Listening for follow-up answer...")
-        return main_tts(response_text, language)
+        return subprocess.run(["python", "main.py"])  # Ask for another response
     else:
         text_to_speech(translate_text("Are you satisfied with my answer? Please answer yes or no.", language), language)
         ask_user_satisfaction(language)
@@ -118,46 +171,7 @@ if __name__ == "__main__":
     # Fetch API key from environment variables
     #OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
     
-    # Find physical devices using PulseAudio
-    input_devices = get_input_devices()
-    if not input_devices:
-        print("No physical microphones found")
-        exit()
-
-    # List of available microphones
-    print("\nAvailable microphones:")
-    for i, dev in enumerate(input_devices):
-        print(f"{i}: {dev}")
-
-    # Microphone selection
-    choice = int(input("\nSeleziona il dispositivo (inserisci numero): "))
-    selected_alsa_device = input_devices[choice]
-
-    input_device_selected = input_device_selection(selected_alsa_device)
-    if input_device_selected is None:
-        print("Impossible to find the selected device")
-        exit()
-
-
-    # Find physical output devices using PulseAudio
-    output_devices = get_output_devices()
-    if not output_devices:
-        print("No physical output devices found")
-        exit()
-    
-    # List of available output devices
-    print("\nAvailable output devices:")
-    for i, dev in enumerate(output_devices):
-        print(f"{i}: {dev}")
-
-    # Output device selection
-    choice = int(input("\nSeleziona il dispositivo di output (inserisci numero): "))
-    selected_output_device = output_devices[choice]
-
-    output_device_selected = output_device_selection(selected_output_device)
-    if output_device_selected is None:
-        print("Impossible to find the selected output device")
-        exit()
+    first_conversation()
 
     #sd.default.device = (input_device_selected, output_device_selected)
 
