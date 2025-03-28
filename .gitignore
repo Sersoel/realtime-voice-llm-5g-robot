@@ -8,3 +8,6 @@ src/main/LLM_REQUEST/__pycache__/local_model.cpython-310.pyc
 src/main/LLM_REQUEST/__pycache__/openai_model.cpython-310.pyc
 src/main/SPEECH_TO_TEXT/__pycache__/speech_to_text.cpython-310.pyc
 src/main/TEXT_TO_SPEECH/__pycache__/text_to_speech.cpython-310.pyc
+# macOS system files
+.DS_Store
+src/.DS_Store
