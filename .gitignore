@@ -3,11 +3,18 @@ src/LLM_REQUEST/Mistral-7b-chat-finetune-veechan.Q4_K_M.gguf
 src/main/env/
 src/main/LLM_REQUEST/Meta-Llama-3-8B-Instruct.Q4_K_M.gguf
 src/main/uv.lock
-src/main/__pycache__/main.cpython-310.pyc
-src/main/LLM_REQUEST/__pycache__/local_model.cpython-310.pyc
-src/main/LLM_REQUEST/__pycache__/openai_model.cpython-310.pyc
-src/main/SPEECH_TO_TEXT/__pycache__/speech_to_text.cpython-310.pyc
-src/main/TEXT_TO_SPEECH/__pycache__/text_to_speech.cpython-310.pyc
+
 # macOS system files
 .DS_Store
 src/.DS_Store
+
+# Ignore all __pycache__ directories anywhere in the repo
+**/__pycache__/
+
+# Ignore Python bytecode files
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore local API key file
+src/main/llm/openai-api-key.txt
