@@ -1,0 +1,10 @@
+{
+  "llama": {
+    "gguf_path": "models/llama-2-7b-chat.gguf",
+    "download_url": "https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGUF/resolve/main/llama-2-7b-chat.Q4_K_M.gguf"
+  },
+  "mistral": {
+    "gguf_path": "models/mistral-7b-instruct.gguf",
+    "download_url": "https://huggingface.co/TheBloke/Mistral-7B-Instruct-v0.1-GGUF/resolve/main/mistral-7b-instruct-v0.1.Q4_K_M.gguf"
+  }
+}
