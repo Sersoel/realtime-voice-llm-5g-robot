@@ -18,3 +18,8 @@ src/.DS_Store
 
 # Ignore local API key file
 src/main/llm/openai-api-key.txt
+
+# Ignore everything in models/
+src/main/llm/models/*
+# Except the .gitkeep file
+!src/main/llm/models/.gitkeep
