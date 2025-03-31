@@ -183,7 +183,7 @@ def main_tts(response_text, language):
     if response_text is None or response_text.strip() == "":
         translated = translate_text("I didn't catch that. Please try again.", language)
         text_to_speech(translated, language)
-        return main_tts(response_text, language)
+        return subprocess.run(["python3", "main.py"])
 
     print(f"Transcribed response: {response_text}")
     text_to_speech(response_text, language)
@@ -191,7 +191,7 @@ def main_tts(response_text, language):
     # If the transcribed response ends with "?", consider it a question and start again with teh flow (STT -> LLM -> TTS)
     if response_text.strip().endswith("?"):
         print("Detected question. Listening for follow-up answer...")
-        return  # Ask for another response
+        return subprocess.run(["python3", "main.py"])
     else:
         translated = translate_text("Are you satisfied with my answer? Please answer yes or no.", language)
         text_to_speech(translated, language)
