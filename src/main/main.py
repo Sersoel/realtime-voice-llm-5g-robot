@@ -11,8 +11,25 @@ from LLM_REQUEST.local_model import get_local_response
 import time
 import subprocess
 import sounddevice as sd
+from datetime import datetime
+import threading
+import psutil
 
 is_new_conversation = True  # Flag to indicate if it's a new conversation
+usage = {"time": [], "cpu": [], "ram": [], "gpu": []}
+
+# Crea il nome del file CSV includendo data e orario
+current_time = datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
+csv_file_name = f"resource_usage_data_{current_time}.csv"
+csv_file_path = os.path.join("/home/chiaberta/se24-p23/src/main/", csv_file_name)
+
+def check_gpu():
+    try:
+        from pynvml import nvmlInit, nvmlDeviceGetHandleByIndex, nvmlDeviceGetMemoryInfo, nvmlShutdown, nvmlDeviceGetUtilizationRates
+        nvmlInit()
+        return True
+    except ImportError:
+        return False
 
 def first_conversation():
     global is_new_conversation
@@ -196,6 +213,42 @@ def main_tts(response_text, language):
         translated = translate_text("Are you satisfied with my answer? Please answer yes or no.", language)
         text_to_speech(translated, language)
         ask_user_satisfaction(language)
+
+def monitor_resources(interval=0.1):
+    """
+    Tracks CPU and memory usage over time in a background thread.
+
+    Args:
+        interval (float): Sampling interval in seconds.
+
+    Returns:
+        tuple: (stop_flag, usage_dict, thread)
+    """
+    process = psutil.Process()
+    stop_flag = {"stop": False}
+
+    current_time = datetime.now().strftime("%H:%M:%S")
+
+    def collect():
+        while not stop_flag["stop"]:
+            current_time = datetime.now().strftime("%H:%M:%S")
+            usage["time"].append(current_time)
+            usage["cpu"].append(psutil.cpu_percent(interval=None))
+            usage["ram"].append(psutil.virtual_memory().used / 1024 / 1024)  # RAM totale in MB
+            
+            if check_gpu():
+                handle = nvmlDeviceGetHandleByIndex(0)  # Prima GPU
+                mem_info = nvmlDeviceGetMemoryInfo(handle)
+                usage["gpu"].append(nvmlDeviceGetUtilizationRates(handle).gpu)  # Utilizzo GPU in %
+            
+            time.sleep(interval)
+        
+        if check_gpu():
+            nvmlShutdown()  # Chiude la gestione della GPU
+
+    thread = threading.Thread(target=collect)
+    thread.start()
+    return stop_flag, usage, thread
 
 if __name__ == "__main__":
     # Main block: runs when the script is executed directly
