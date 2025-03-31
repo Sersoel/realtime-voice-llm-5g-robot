@@ -11,9 +11,7 @@ from LLM_REQUEST.local_model import get_local_response
 import time
 import subprocess
 import sounddevice as sd
-from googletrans import Translator  # Import Google Translate API
 
-translator = Translator()  # Initialize the translator
 is_new_conversation = True  # Flag to indicate if it's a new conversation
 
 def first_conversation():
@@ -66,8 +64,7 @@ def ask_device_preferences():
         exit()
 
     return input_device_selected, output_device_selected
-
-
+'''
 def translate_text(text, target_language):
     """Translate text into the target language."""
     try:
@@ -75,15 +72,37 @@ def translate_text(text, target_language):
         return translated.text
     except Exception as e:
         print(f"Translation error: {e}")
-        return text  # If translation fails, return the original text
+        return text
+'''
+from deep_translator import GoogleTranslator
+
+def translate_text(text, target_language):
+    """Translate text into the target language."""
+    try:
+        translated = GoogleTranslator(source='auto', target=target_language).translate(text)
+        return translated
+    except Exception as e:
+        print(f"Translation error: {e}")
+        return text
 
 def get_input_devices():
     """Execute 'pactl list sources' and returns the ALSA name of physical microphones"""
     try:
-        result = subprocess.run(["pactl", "list", "sources"], capture_output=True, text=True, check=True)
+        # LINUX
+        # result = subprocess.run(["pactl", "list", "sources"], capture_output=True, text=True, check=True)
+        # lines = result.stdout.splitlines()
+        
+        # devices = []
+
+        #MACOS
+        result = subprocess.run(
+            ["SwitchAudioSource", "-a", "-t", "input"],
+            capture_output=True, text=True, check=True
+        )
         lines = result.stdout.splitlines()
         
-        devices = []
+        devices = result.stdout.strip().split("\n")
+
         current_device = None
         is_input_device = False
 
@@ -106,10 +125,21 @@ def get_input_devices():
 def get_output_devices():
     """Execute 'pactl list sinks' and returns the ALSA name of physical output devices."""
     try:
-        result = subprocess.run(["pactl", "list", "sinks"], capture_output=True, text=True, check=True)
+        #LINUX
+        # result = subprocess.run(["pactl", "list", "sinks"], capture_output=True, text=True, check=True)
+        # lines = result.stdout.splitlines()
+        
+        # devices = []
+
+        #MACOS
+        result = subprocess.run(
+            ["SwitchAudioSource", "-a", "-t", "output"],
+            capture_output=True, text=True, check=True
+        )
         lines = result.stdout.splitlines()
         
-        devices = []
+        devices = result.stdout.strip().split("\n")
+
         current_device = None
         is_output_device = False
 
@@ -151,7 +181,8 @@ def output_device_selection(alsa_name):
 def main_tts(response_text, language):
 
     if response_text is None or response_text.strip() == "":
-        text_to_speech(translate_text("I didn't catch that. Please try again.", language), language)
+        translated = translate_text("I didn't catch that. Please try again.", language)
+        text_to_speech(translated, language)
         return main_tts(response_text, language)
 
     print(f"Transcribed response: {response_text}")
@@ -160,9 +191,10 @@ def main_tts(response_text, language):
     # If the transcribed response ends with "?", consider it a question and start again with teh flow (STT -> LLM -> TTS)
     if response_text.strip().endswith("?"):
         print("Detected question. Listening for follow-up answer...")
-        return subprocess.run(["python", "main.py"])  # Ask for another response
+        return  # Ask for another response
     else:
-        text_to_speech(translate_text("Are you satisfied with my answer? Please answer yes or no.", language), language)
+        translated = translate_text("Are you satisfied with my answer? Please answer yes or no.", language)
+        text_to_speech(translated, language)
         ask_user_satisfaction(language)
 
 if __name__ == "__main__":
@@ -180,10 +212,11 @@ if __name__ == "__main__":
 
     transcipted_audio, language = stt()
     #response = get_openai_response(transcipted_audio, OPENAI_API_KEY)
-    response = get_local_response(transcipted_audio)
+    # response = get_local_response(transcipted_audio) #ORIGINAL ONE
+    response = get_openai_response(transcipted_audio) # TESTING
     main_tts(response, language)
 
     end = time.time()
     length = end - start
     print(f"\nTime required: {length:.2f} seconds")
-    
+
