@@ -259,10 +259,9 @@ def save_resource_data_to_csv(resource_data):
     with open(csv_file_path, mode='w', newline='') as file:
         writer = csv.writer(file)
 
-        # Title of each column in the csv file
-        writer.writerow(["Time (seconds)", "CPU Usage (%)", "RAM Usage (MB)", "GPU Usage (%)", "Event"])
-
         if check_gpu():
+            # Title of each column in the csv file
+            writer.writerow(["Time (seconds)", "CPU Usage (%)", "RAM Usage (MB)", "GPU Usage (%)", "Event"])
             # Data:
             for i in range(len(resource_data["time"])):
                 writer.writerow([resource_data["time"][i], 
@@ -272,7 +271,9 @@ def save_resource_data_to_csv(resource_data):
                                 resource_data["event"][i]
                                 ])
         else:
-           for i in range(len(resource_data["time"])):
+            # Title of each column in the csv file
+            writer.writerow(["Time (seconds)", "CPU Usage (%)", "RAM Usage (MB)", "Event"])
+            for i in range(len(resource_data["time"])):
                 writer.writerow([resource_data["time"][i], 
                                 resource_data["cpu"][i], 
                                 resource_data["ram"][i],
