@@ -7,7 +7,8 @@ import os
 import webrtcvad # installed with pip install webrtcvad
 import numpy as np
 
-def stt():
+def stt(usage):
+    usage["event"].append("Starting STT")
     # Recording setup
     SAMPLE_RATE = 16000  # Sample rate required by webrtcvad
     FRAME_DURATION_MS = 30  # Frame duration in milliseconds
@@ -69,5 +70,7 @@ def stt():
 
     # Remove the temporary audio file
     os.remove(audio_file)
+
+    usage["event"].append(f"Ending STT. Request: {result['text']}")
 
     return result["text"], result["language"]

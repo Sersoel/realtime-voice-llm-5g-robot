@@ -17,12 +17,7 @@ import psutil
 import csv
 
 is_new_conversation = True  # Flag to indicate if it's a new conversation
-usage = {"time": [], "cpu": [], "ram": [], "gpu": []}
-
-# Crea il nome del file CSV includendo data e orario
-current_time = datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
-csv_file_name = f"resource_usage_data_{current_time}.csv"
-csv_file_path = os.path.join("/home/chiaberta/se24-p23/src/main/", csv_file_name)
+usage = {"time": [], "cpu": [], "ram": [], "gpu": [], "event": []}
 
 def check_gpu():
     try:
@@ -36,12 +31,6 @@ def first_conversation():
     global is_new_conversation
     if is_new_conversation:
         ask_device_preferences()
-        is_new_conversation = False
-        _, resources_consumption, _ = monitor_resources(interval=0.1)
-
-def for_the_moment():
-    global is_new_conversation
-    if is_new_conversation:
         is_new_conversation = False
         stop_flag, resources_consumption, thread = monitor_resources(interval=0.1)
         return stop_flag, resources_consumption, thread
@@ -208,11 +197,11 @@ def main_tts(response_text, language):
 
     if response_text is None or response_text.strip() == "":
         translated = translate_text("I didn't catch that. Please try again.", language)
-        text_to_speech(translated, language)
+        text_to_speech(translated, language, usage)
         return subprocess.run(["python3", "main.py"])
 
     print(f"Transcribed response: {response_text}")
-    text_to_speech(response_text, language)
+    text_to_speech(response_text, language, usage)
 
     # If the transcribed response ends with "?", consider it a question and start again with teh flow (STT -> LLM -> TTS)
     if response_text.strip().endswith("?"):
@@ -220,8 +209,8 @@ def main_tts(response_text, language):
         return subprocess.run(["python3", "main.py"])
     else:
         translated = translate_text("Are you satisfied with my answer? Please answer yes or no.", language)
-        text_to_speech(translated, language)
-        ask_user_satisfaction(language)
+        text_to_speech(translated, language, usage)
+        ask_user_satisfaction(language, usage)
 
 def monitor_resources(interval=0.1):
     """
@@ -251,6 +240,7 @@ def monitor_resources(interval=0.1):
                 usage["gpu"].append(nvmlDeviceGetUtilizationRates(handle).gpu)  # Utilizzo GPU in %
             
             time.sleep(interval)
+            usage["event"].append("Monitoring")
         
         if check_gpu():
             nvmlShutdown()  # Chiude la gestione della GPU
@@ -261,12 +251,16 @@ def monitor_resources(interval=0.1):
 
 def save_resource_data_to_csv(resource_data):
 
+    current_time = datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
+    csv_file_name = f"resource_usage_data_{current_time}.csv"
+    csv_file_path = os.path.join(os.path.dirname(__file__), csv_file_name)
+
     # Write data into the csv file
     with open(csv_file_path, mode='w', newline='') as file:
         writer = csv.writer(file)
 
         # Title of each column in the csv file
-        writer.writerow(["Time (seconds)", "CPU Usage (%)", "RAM Usage (MB)", "GPU Usage (%)"])
+        writer.writerow(["Time (seconds)", "CPU Usage (%)", "RAM Usage (MB)", "GPU Usage (%)", "Event"])
 
         if check_gpu():
             # Data:
@@ -274,13 +268,15 @@ def save_resource_data_to_csv(resource_data):
                 writer.writerow([resource_data["time"][i], 
                                 resource_data["cpu"][i], 
                                 resource_data["ram"][i],
-                                resource_data["gpu"][i]
+                                resource_data["gpu"][i],
+                                resource_data["event"][i]
                                 ])
         else:
            for i in range(len(resource_data["time"])):
                 writer.writerow([resource_data["time"][i], 
                                 resource_data["cpu"][i], 
-                                resource_data["ram"][i]
+                                resource_data["ram"][i],
+                                resource_data["event"][i]
                                 ]) 
     return
 
@@ -288,24 +284,29 @@ if __name__ == "__main__":
     # Main block: runs when the script is executed directly
 
     # Fetch API key from environment variables
-    #OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+    # OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
     
-    # first_conversation()
-    stop_flag, resources_consumption, thread = for_the_moment()
+    first_conversation()
+    # stop_flag, resources_consumption, thread = for_the_moment()
 
     #sd.default.device = (input_device_selected, output_device_selected)
    
     start = time.time()
-
-    transcipted_audio, language = stt()
-    #response = get_openai_response(transcipted_audio, OPENAI_API_KEY)
+    
+    transcipted_audio, language = stt(usage)
+    usage["event"].append("Starting LLM")
+    # response = get_openai_response(transcipted_audio, OPENAI_API_KEY)
     # response = get_local_response(transcipted_audio) #ORIGINAL ONE
-    # response = get_openai_response(transcipted_audio) # TESTING
-    response = input("Simulated LLM answer: ")
+    response = get_openai_response(transcipted_audio) # TESTING
+    # response = input("Simulated LLM answer: ")
+    usage["event"].append(f"Ending LLM. Answer from LLM: {response}")
+    usage["event"].append("Starting TTS FLOW")
     main_tts(response, language)
+    usage["event"].append(f"Ending TTS FLOW")
+
     save_resource_data_to_csv(resources_consumption)
 
-    # Stop the thread
+    # Stop the thread for the real time resources monitoring
     stop_flag["stop"] = True 
     thread.join() 
 
