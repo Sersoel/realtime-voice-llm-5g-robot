@@ -6,17 +6,8 @@ from scipy.io.wavfile import write
 import os
 import webrtcvad # installed with pip install webrtcvad
 import numpy as np
-import sys
-from datetime import datetime
-import csv
-
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__))))
 
 def stt():
-    from main import monitor_resources
-    # Call function to monitor resources
-    _, resources_consumption, _ = monitor_resources(interval=0.1)
-
     # Recording setup
     SAMPLE_RATE = 16000  # Sample rate required by webrtcvad
     FRAME_DURATION_MS = 30  # Frame duration in milliseconds
@@ -79,32 +70,4 @@ def stt():
     # Remove the temporary audio file
     os.remove(audio_file)
 
-    save_resource_data_to_csv(resources_consumption)
-
     return result["text"], result["language"]
-
-def save_resource_data_to_csv(resource_data):
-    from main import check_gpu, csv_file_path
-
-    # Scrive i dati nel file CSV
-    with open(csv_file_path, mode='w', newline='') as file:
-        writer = csv.writer(file)
-
-        # Scrivi l'intestazione del file CSV
-        writer.writerow(["Time (seconds)", "CPU Usage (%)", "RAM Usage (MB)", "GPU Usage (%)"])
-
-        if check_gpu():
-            # Scrivi i dati riga per riga
-            for i in range(len(resource_data["time"])):
-                writer.writerow([resource_data["time"][i], 
-                                resource_data["cpu"][i], 
-                                resource_data["ram"][i],
-                                resource_data["gpu"][i]
-                                ])
-        else:
-           for i in range(len(resource_data["time"])):
-                writer.writerow([resource_data["time"][i], 
-                                resource_data["cpu"][i], 
-                                resource_data["ram"][i]
-                                ]) 
-    return

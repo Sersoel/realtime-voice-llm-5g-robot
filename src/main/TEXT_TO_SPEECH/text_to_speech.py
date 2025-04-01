@@ -46,7 +46,7 @@ def text_to_speech(response, language):
 
     # Create the audio file using gTTS
     tts = gTTS(text=response, lang=language)
-    output_audio = "/Users/soel/projects/uni/SE/se24-p23/src/main/output.mp3"
+    output_audio = "/home/chiaberta/se24-p23/src/main/output.mp3"
     tts.save(output_audio)
 
     # Convert the MP3 file in WAV (gTTS generates MP3)
@@ -140,7 +140,6 @@ def ask_user_satisfaction(language):
         reply = translate_text("I didn't understand. Yes or No?", language)
         text_to_speech(reply, language)
         return ask_user_satisfaction(language)
-
 
 def handle_follow_up(language):
     """Handle follow-up interactions."""

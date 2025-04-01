@@ -14,6 +14,7 @@ import sounddevice as sd
 from datetime import datetime
 import threading
 import psutil
+import csv
 
 is_new_conversation = True  # Flag to indicate if it's a new conversation
 usage = {"time": [], "cpu": [], "ram": [], "gpu": []}
@@ -36,6 +37,14 @@ def first_conversation():
     if is_new_conversation:
         ask_device_preferences()
         is_new_conversation = False
+        _, resources_consumption, _ = monitor_resources(interval=0.1)
+
+def for_the_moment():
+    global is_new_conversation
+    if is_new_conversation:
+        is_new_conversation = False
+        stop_flag, resources_consumption, thread = monitor_resources(interval=0.1)
+        return stop_flag, resources_consumption, thread
 
 def ask_device_preferences():
     global is_new_conversation
@@ -250,24 +259,55 @@ def monitor_resources(interval=0.1):
     thread.start()
     return stop_flag, usage, thread
 
+def save_resource_data_to_csv(resource_data):
+
+    # Write data into the csv file
+    with open(csv_file_path, mode='w', newline='') as file:
+        writer = csv.writer(file)
+
+        # Title of each column in the csv file
+        writer.writerow(["Time (seconds)", "CPU Usage (%)", "RAM Usage (MB)", "GPU Usage (%)"])
+
+        if check_gpu():
+            # Data:
+            for i in range(len(resource_data["time"])):
+                writer.writerow([resource_data["time"][i], 
+                                resource_data["cpu"][i], 
+                                resource_data["ram"][i],
+                                resource_data["gpu"][i]
+                                ])
+        else:
+           for i in range(len(resource_data["time"])):
+                writer.writerow([resource_data["time"][i], 
+                                resource_data["cpu"][i], 
+                                resource_data["ram"][i]
+                                ]) 
+    return
+
 if __name__ == "__main__":
     # Main block: runs when the script is executed directly
 
     # Fetch API key from environment variables
     #OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
     
-    first_conversation()
+    # first_conversation()
+    stop_flag, resources_consumption, thread = for_the_moment()
 
     #sd.default.device = (input_device_selected, output_device_selected)
-
-    
+   
     start = time.time()
 
     transcipted_audio, language = stt()
     #response = get_openai_response(transcipted_audio, OPENAI_API_KEY)
     # response = get_local_response(transcipted_audio) #ORIGINAL ONE
-    response = get_openai_response(transcipted_audio) # TESTING
+    # response = get_openai_response(transcipted_audio) # TESTING
+    response = input("Simulated LLM answer: ")
     main_tts(response, language)
+    save_resource_data_to_csv(resources_consumption)
+
+    # Stop the thread
+    stop_flag["stop"] = True 
+    thread.join() 
 
     end = time.time()
     length = end - start
