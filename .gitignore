@@ -23,3 +23,7 @@ src/main/llm/openai-api-key.txt
 src/main/llm/models/*
 # Except the .gitkeep file
 !src/main/llm/models/.gitkeep
+
+# Ignore all generated benchmark result files project-wide, regardless of where they’re saved
+**/benchmark_results_*.json
+**/benchmark_results_*.csv
