@@ -46,7 +46,9 @@ def text_to_speech(response, language):
 
     # Create the audio file using gTTS
     tts = gTTS(text=response, lang=language)
-    output_audio = "/Users/soel/projects/uni/SE/se24-p23/src/main/output.mp3"
+    # output_audio = "/Users/soel/projects/uni/SE/se24-p23/src/main/output.mp3"
+    output_audio = os.path.join(os.path.dirname(__file__), "output.mp3")
+    print(f"Path output file: {output_audio}")
     tts.save(output_audio)
 
     # Convert the MP3 file in WAV (gTTS generates MP3)

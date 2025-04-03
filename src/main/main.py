@@ -12,13 +12,31 @@ import time
 import subprocess
 import sounddevice as sd
 
-is_new_conversation = True  # Flag to indicate if it's a new conversation
+import pickle
+STATE_FILE = "state.pkl"
+
+def save_state(is_new):
+    """Save the state in a file to keep the persistency between esecutions"""
+    with open(STATE_FILE, "wb") as f:
+        pickle.dump(is_new, f)
+
+def load_state():
+    """Load the state into the file, if exist"""
+    if os.path.exists(STATE_FILE):
+        with open(STATE_FILE, "rb") as f:
+            return pickle.load(f)
+    return True  # If the file doesn't exist, I assume is the firt execution
+
+# Load the state at start
+is_new_conversation = load_state()
 
 def first_conversation():
     global is_new_conversation
     if is_new_conversation:
         ask_device_preferences()
         is_new_conversation = False
+        save_state(is_new_conversation)
+        print(f"is_new_conversation: {is_new_conversation}")
 
 def ask_device_preferences():
     global is_new_conversation
@@ -183,7 +201,7 @@ def main_tts(response_text, language):
     if response_text is None or response_text.strip() == "":
         translated = translate_text("I didn't catch that. Please try again.", language)
         text_to_speech(translated, language)
-        return main_tts(response_text, language)
+        return subprocess.run(["python3", "main.py"])
 
     print(f"Transcribed response: {response_text}")
     text_to_speech(response_text, language)
@@ -191,11 +209,21 @@ def main_tts(response_text, language):
     # If the transcribed response ends with "?", consider it a question and start again with teh flow (STT -> LLM -> TTS)
     if response_text.strip().endswith("?"):
         print("Detected question. Listening for follow-up answer...")
-        return  # Ask for another response
+        return subprocess.run(["python3", "main.py"])
     else:
         translated = translate_text("Are you satisfied with my answer? Please answer yes or no.", language)
         text_to_speech(translated, language)
         ask_user_satisfaction(language)
+
+'''
+# This is a function implemented by Chiara because she doesn't have the possibility to select the input and output device using WSL.
+def for_the_moment():
+    global is_new_conversation
+    if is_new_conversation:
+        is_new_conversation = False
+        save_state(is_new_conversation)
+        print(f"is_new_conversation: {is_new_conversation}")
+'''
 
 if __name__ == "__main__":
     # Main block: runs when the script is executed directly
@@ -204,9 +232,9 @@ if __name__ == "__main__":
     #OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
     
     first_conversation()
+    # for_the_moment()
 
     #sd.default.device = (input_device_selected, output_device_selected)
-
     
     start = time.time()
 
@@ -215,6 +243,9 @@ if __name__ == "__main__":
     # response = get_local_response(transcipted_audio) #ORIGINAL ONE
     response = get_openai_response(transcipted_audio) # TESTING
     main_tts(response, language)
+
+    if os.path.exists(STATE_FILE):
+        os.remove(STATE_FILE)
 
     end = time.time()
     length = end - start
