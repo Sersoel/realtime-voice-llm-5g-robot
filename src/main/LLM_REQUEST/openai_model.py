@@ -33,9 +33,9 @@ def get_openai_response(prompt_text, model="gpt-3.5-turbo"):
         return response.choices[0].message.content.strip()
 
     except Exception as e:
-        return f"An error occurred (OpenAI): {str(e)}"
+        f"An error occurred (OpenAI): {str(e)}"
 
-
+'''
 if __name__ == "__main__":
     # Main block: runs when the script is executed directly
 
@@ -47,3 +47,4 @@ if __name__ == "__main__":
 
     # Print the response returned from the OpenAI API
     print(f"OpenAI Response:\n{response}")
+'''

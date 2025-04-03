@@ -18,17 +18,6 @@ import subprocess
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from SPEECH_TO_TEXT.speech_to_text import stt  # Import the stt function from the speech_to_text.py module
-
-'''
-def translate_text(text, target_language):
-    """Translate text into the target language."""
-    try:
-        translated = translator.translate(text, dest=target_language)
-        return translated.text
-    except Exception as e:
-        print(f"Translation error: {e}")
-        return text
-'''
 from deep_translator import GoogleTranslator
 
 def translate_text(text, target_language):
@@ -82,7 +71,7 @@ def text_to_speech(response, language, usage):
     usage["event"].append(f"Ending TTS: {response}")
 
 # Function to get user response with a timeout
-def get_user_response_with_timeout(timeout=20):
+def get_user_response_with_timeout(usage, timeout=30):
     response = None
 
     def get_response():
@@ -118,7 +107,7 @@ def remove_accents(input_str):
 
 def ask_user_satisfaction(language, usage):
     """Ask the user if they are satisfied with the response."""
-    response = get_user_response_with_timeout(timeout=20)
+    response = get_user_response_with_timeout(usage, timeout=30)
     usage["event"].append(f"Are the user satisfied? (answer from STT): {response}")
 
     if response is None or response.strip() == "":
@@ -149,7 +138,7 @@ def ask_user_satisfaction(language, usage):
 
 def handle_follow_up(language, usage):
     """Handle follow-up interactions."""
-    follow_up_response = get_user_response_with_timeout(timeout=20)
+    follow_up_response = get_user_response_with_timeout(usage, timeout=30)
     usage["event"].append(f"Does the user want to continue the conversation?: {follow_up_response}")
 
     if follow_up_response is None or follow_up_response.strip() == "":

@@ -16,7 +16,24 @@ import threading
 import psutil
 import csv
 
-is_new_conversation = True  # Flag to indicate if it's a new conversation
+import pickle
+STATE_FILE = "state.pkl"
+
+def save_state(is_new):
+    """Save the state in a file to keep the persistency between esecutions"""
+    with open(STATE_FILE, "wb") as f:
+        pickle.dump(is_new, f)
+
+def load_state():
+    """Load the state into the file, if exist"""
+    if os.path.exists(STATE_FILE):
+        with open(STATE_FILE, "rb") as f:
+            return pickle.load(f)
+    return True  # If the file doesn't exist, I assume is the firt execution
+
+# Load the state at start
+is_new_conversation = load_state()
+
 usage = {"time": [], "cpu": [], "ram": [], "gpu": [], "event": []}
 
 def check_gpu():
@@ -32,8 +49,10 @@ def first_conversation():
     if is_new_conversation:
         ask_device_preferences()
         is_new_conversation = False
+        save_state(is_new_conversation)
+        print(f"is_new_conversation: {is_new_conversation}")
         stop_flag, resources_consumption, thread = monitor_resources(interval=0.1)
-        return stop_flag, resources_consumption, thread
+    return stop_flag, resources_consumption, thread
 
 def ask_device_preferences():
     global is_new_conversation
@@ -79,16 +98,7 @@ def ask_device_preferences():
         exit()
 
     return input_device_selected, output_device_selected
-'''
-def translate_text(text, target_language):
-    """Translate text into the target language."""
-    try:
-        translated = translator.translate(text, dest=target_language)
-        return translated.text
-    except Exception as e:
-        print(f"Translation error: {e}")
-        return text
-'''
+
 from deep_translator import GoogleTranslator
 
 def translate_text(text, target_language):
@@ -280,7 +290,17 @@ def save_resource_data_to_csv(resource_data):
                                 resource_data["event"][i]
                                 ]) 
     return
-
+'''
+# This is a function implemented by Chiara because she doesn't have the possibility to select the input and output device using WSL.
+def for_the_moment():
+    global is_new_conversation
+    if is_new_conversation:
+        is_new_conversation = False
+        save_state(is_new_conversation)
+        print(f"is_new_conversation: {is_new_conversation}")
+        stop_flag, resources_consumption, thread = monitor_resources(interval=0.1)
+    return stop_flag, resources_consumption, thread
+'''
 if __name__ == "__main__":
     # Main block: runs when the script is executed directly
 
@@ -296,7 +316,6 @@ if __name__ == "__main__":
     
     transcipted_audio, language = stt(usage)
     usage["event"].append("Starting LLM")
-    # response = get_openai_response(transcipted_audio, OPENAI_API_KEY)
     # response = get_local_response(transcipted_audio) #ORIGINAL ONE
     response = get_openai_response(transcipted_audio) # TESTING
     # response = input("Simulated LLM answer: ")
@@ -307,9 +326,13 @@ if __name__ == "__main__":
 
     save_resource_data_to_csv(resources_consumption)
 
-    # Stop the thread for the real time resources monitoring
-    stop_flag["stop"] = True 
-    thread.join() 
+    # Stop the thread for real-time resource monitoring
+    if stop_flag and thread:  # Verifica che esistano prima di tentare di fermarli
+        stop_flag["stop"] = True 
+        thread.join() 
+    
+    if os.path.exists(STATE_FILE):
+        os.remove(STATE_FILE)
 
     end = time.time()
     length = end - start
