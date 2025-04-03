@@ -18,13 +18,18 @@ def prompt():
     """
     parser = argparse.ArgumentParser(description="Multi-Model LLM Prompt Tool")
     parser.add_argument("--model", type=str, choices=["openai", "llama", "mistral", "all"], required=True)
-    parser.add_argument("--prompt", type=str, required=True, help="Text prompt to send to the model")
-    parser.add_argument("--threads", type=int, default=os.cpu_count(), help="Number of CPU threads (for local models)")
+    parser.add_argument("--prompt", type=str, help="Text prompt to send to the model (required unless --model=all)")
     parser.add_argument("--backend", type=str, default="gguf", help="Model backend: gguf | transformers | huggingface")
-    parser.add_argument("--benchmark", action="store_true", help="Enable performance benchmarking")
+    parser.add_argument("--threads", type=int, default=os.cpu_count(), help="Number of CPU threads (for local models)")
     parser.add_argument("--realtime", action="store_true", help="Track CPU/memory usage in real-time")
+    parser.add_argument("--benchmark", action="store_true", help="Enable performance benchmarking")
+    parser.add_argument("--export", type=str, choices=["json", "csv"], help="Export benchmark results to file")
 
     args = parser.parse_args()
+
+    # Manually enforce prompt for individual models
+    if args.model != "all" and not args.prompt:
+        parser.error("--prompt is required unless --model=all")
 
     # Dispatch table for individual models
     model_dispatch = {
@@ -45,7 +50,8 @@ def prompt():
         benchmark_all_models(
             prompts=default_prompts,
             model_dispatch=model_dispatch,
-            realtime=args.realtime
+            realtime=args.realtime,
+            export_format=args.export
         )
         return  # Avoid running anything else afterward
 
