@@ -1,4 +1,4 @@
-# We're using gTTS, a Google's implementation of TTS, which support both English and Italian (now we're setting the language with a variable but we should receive the correct language from STT).
+# We're using gTTS, a Google's implementation of TTS, which support both English and Italian (we should receive the correct language from STT).
 
 import time
 import threading
@@ -14,12 +14,16 @@ import os
 import string
 import subprocess
 
-# Add the main folder (src) to the Python search path
+# Add the main folder (src) to the Python search to save a temporary audio in the folder to reproduce the audio
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from SPEECH_TO_TEXT.speech_to_text import stt  # Import the stt function from the speech_to_text.py module
-from deep_translator import GoogleTranslator
+from SPEECH_TO_TEXT.speech_to_text import stt
 
+#---------------------------------------------------------------------------------------------------------------------------
+# Define the library and the function to translate the default phrases written in English in the code, making them compatible 
+# with the detected language.
+#---------------------------------------------------------------------------------------------------------------------------
+from deep_translator import GoogleTranslator
 def translate_text(text, target_language):
     """Translate text into the target language."""
     try:
@@ -29,16 +33,16 @@ def translate_text(text, target_language):
         print(f"Translation error: {e}")
         return text
 
-# Function that handles text-to-speech conversion
+#---------------------------------------------------------------------------------------------------------------------------
+# Function that handles text-to-speech conversion.
+#---------------------------------------------------------------------------------------------------------------------------
 def text_to_speech(response, language, usage):
     usage["event"].append(f"Starting TTS (function): {response}")
-    start = time.time()
 
     # Create the audio file using gTTS
     tts = gTTS(text=response, lang=language)
     output_audio = os.path.join(os.path.dirname(__file__), "output.mp3")
     print(f"Path output file: {output_audio}")
-    # output_audio = "/Users/soel/projects/uni/SE/se24-p23/src/main/output.mp3"
     tts.save(output_audio)
 
     # Convert the MP3 file in WAV (gTTS generates MP3)
@@ -60,17 +64,16 @@ def text_to_speech(response, language, usage):
     print("\nPlaying audio...")
     sd.play(audio_data, samplerate=sample_rate)
 
-    end = time.time()
-    length = end - start
-
     sd.wait()
-    # Remove both audio files
+    # Remove both temporary audio files
     os.remove(output_audio)
     os.remove(output_audio_wav)
     print("Playback completed.")
     usage["event"].append(f"Ending TTS: {response}")
 
-# Function to get user response with a timeout
+#---------------------------------------------------------------------------------------------------------------------------
+# Function to get user response with a timeout.
+#---------------------------------------------------------------------------------------------------------------------------
 def get_user_response_with_timeout(usage, timeout=30):
     response = None
 
@@ -81,7 +84,7 @@ def get_user_response_with_timeout(usage, timeout=30):
             print(f"stt() returned: {response}")  # Debug
         except Exception as e:
             print(f"Error during speech recognition: {e}")
-            response = "ERROR"  # Restituiamo un valore esplicito
+            response = "ERROR" 
 
     response_thread = threading.Thread(target=get_response, daemon=True)
     response_thread.start()
@@ -94,17 +97,21 @@ def get_user_response_with_timeout(usage, timeout=30):
 
     return response
 
-# Function to ask the user about their satisfaction
+#---------------------------------------------------------------------------------------------------------------------------
+# It could be possible that the translator puts some accents that the speaker doesn't reconignise.
+#---------------------------------------------------------------------------------------------------------------------------
 import string
 import subprocess
 import unicodedata
 
-# It could be possible that the translator puts some accents that the speaker doesn't reconignise.
 def remove_accents(input_str):
     """Removes accents from a string."""
     nfkd_form = unicodedata.normalize('NFKD', input_str)
     return ''.join([c for c in nfkd_form if not unicodedata.combining(c)])
 
+#---------------------------------------------------------------------------------------------------------------------------
+# Function to ask the user about their satisfaction.
+#---------------------------------------------------------------------------------------------------------------------------
 def ask_user_satisfaction(language, usage):
     """Ask the user if they are satisfied with the response."""
     response = get_user_response_with_timeout(usage, timeout=30)
@@ -136,6 +143,9 @@ def ask_user_satisfaction(language, usage):
         text_to_speech(reply, language, usage)
         return ask_user_satisfaction(language, usage)
 
+#---------------------------------------------------------------------------------------------------------------------------
+# Function to ask the user if they want to continue the conversation.
+#---------------------------------------------------------------------------------------------------------------------------
 def handle_follow_up(language, usage):
     """Handle follow-up interactions."""
     follow_up_response = get_user_response_with_timeout(usage, timeout=30)

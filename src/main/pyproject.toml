@@ -1,7 +1,7 @@
 [project]
 name = "main"
 version = "0.1.0"
-description = "Add your description here"
+description = "STT -> LLM -> TTS: conversation flow"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -13,4 +13,11 @@ dependencies = [
     "sounddevice>=0.5.1",
     "webrtcvad>=2.0.10",
     "webrtcvad-wheels>=2.0.14",
+    "transformers>=4.50.2",
+    "torch>=2.6.0",
+    "llama-cpp-python>=0.3.8",
+    "accelerate>=1.5.2",
+    "psutil>=7.0.0",
+    "deep-translator>=1.11.4",
+    "numpy>=2.1.3",
 ]

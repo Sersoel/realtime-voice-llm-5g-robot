@@ -16,6 +16,10 @@ import threading
 import psutil
 import csv
 
+#---------------------------------------------------------------------------------------------------------------------------
+# We need to find a way to save the state of the boolean variable (is_new_conversation) to prevent asking the user to select 
+# the input and output device again when the main function is called to continue the conversation.
+#---------------------------------------------------------------------------------------------------------------------------
 import pickle
 STATE_FILE = "state.pkl"
 
@@ -34,16 +38,6 @@ def load_state():
 # Load the state at start
 is_new_conversation = load_state()
 
-usage = {"time": [], "cpu": [], "ram": [], "gpu": [], "event": []}
-
-def check_gpu():
-    try:
-        from pynvml import nvmlInit, nvmlDeviceGetHandleByIndex, nvmlDeviceGetMemoryInfo, nvmlShutdown, nvmlDeviceGetUtilizationRates
-        nvmlInit()
-        return True
-    except ImportError:
-        return False
-
 def first_conversation():
     global is_new_conversation
     if is_new_conversation:
@@ -54,6 +48,75 @@ def first_conversation():
         stop_flag, resources_consumption, thread = monitor_resources(interval=0.1)
     return stop_flag, resources_consumption, thread
 
+#---------------------------------------------------------------------------------------------------------------------------
+# This section is composed by functions used for real time resources monitoring.
+#---------------------------------------------------------------------------------------------------------------------------
+# A dictionary needed to define the parameters we want to monitor
+usage = {"time": [], "cpu": [], "ram": [], "gpu": [], "event": []}
+
+# A function used for the CSV file to determine whether to include the GPU resources column based on its availability on the PC
+def check_gpu():
+    try:
+        from pynvml import nvmlInit, nvmlDeviceGetHandleByIndex, nvmlDeviceGetMemoryInfo, nvmlShutdown, nvmlDeviceGetUtilizationRates
+        nvmlInit()
+        return True
+    except ImportError:
+        return False
+
+def monitor_resources(interval=0.1):
+    """
+    Tracks CPU and memory usage over time in a background thread.
+
+    Args:
+        interval (float): Sampling interval in seconds.
+
+    Returns:
+        tuple: (stop_flag, usage_dict, thread)
+    """
+    process = psutil.Process()
+    stop_flag = {"stop": False}
+
+    current_time = datetime.now().strftime("%H:%M:%S")
+
+    def collect():
+        while not stop_flag["stop"]:
+            current_time = datetime.now().strftime("%H:%M:%S")
+            usage["time"].append(current_time)
+            usage["cpu"].append(psutil.cpu_percent(interval=None))
+            usage["ram"].append(psutil.virtual_memory().used / 1024 / 1024)  # RAM totale in MB
+            
+            if check_gpu():
+                handle = nvmlDeviceGetHandleByIndex(0)  # Prima GPU
+                mem_info = nvmlDeviceGetMemoryInfo(handle)
+                usage["gpu"].append(nvmlDeviceGetUtilizationRates(handle).gpu)  # Utilizzo GPU in %
+            
+            time.sleep(interval)
+            usage["event"].append("Monitoring")
+        
+        if check_gpu():
+            nvmlShutdown()  # Chiude la gestione della GPU
+
+    thread = threading.Thread(target=collect)
+    thread.start()
+    return stop_flag, usage, thread
+
+#---------------------------------------------------------------------------------------------------------------------------
+# Define the library and the function to translate the default phrases written in English in the code, making them compatible 
+# with the detected language.
+#---------------------------------------------------------------------------------------------------------------------------
+from deep_translator import GoogleTranslator
+def translate_text(text, target_language):
+    """Translate text into the target language."""
+    try:
+        translated = GoogleTranslator(source='auto', target=target_language).translate(text)
+        return translated
+    except Exception as e:
+        print(f"Translation error: {e}")
+        return text
+
+#---------------------------------------------------------------------------------------------------------------------------
+# This section is composed by five function for the input and output device selection.
+#---------------------------------------------------------------------------------------------------------------------------
 def ask_device_preferences():
     global is_new_conversation
     # Find physical devices using PulseAudio
@@ -98,17 +161,6 @@ def ask_device_preferences():
         exit()
 
     return input_device_selected, output_device_selected
-
-from deep_translator import GoogleTranslator
-
-def translate_text(text, target_language):
-    """Translate text into the target language."""
-    try:
-        translated = GoogleTranslator(source='auto', target=target_language).translate(text)
-        return translated
-    except Exception as e:
-        print(f"Translation error: {e}")
-        return text
 
 def get_input_devices():
     """Execute 'pactl list sources' and returns the ALSA name of physical microphones"""
@@ -203,6 +255,9 @@ def output_device_selection(alsa_name):
     print(f"No output devices called '{alsa_name}'.")
     return None
 
+#---------------------------------------------------------------------------------------------------------------------------
+# This function is used for the TTS call.
+#---------------------------------------------------------------------------------------------------------------------------
 def main_tts(response_text, language):
 
     if response_text is None or response_text.strip() == "":
@@ -222,43 +277,9 @@ def main_tts(response_text, language):
         text_to_speech(translated, language, usage)
         ask_user_satisfaction(language, usage)
 
-def monitor_resources(interval=0.1):
-    """
-    Tracks CPU and memory usage over time in a background thread.
-
-    Args:
-        interval (float): Sampling interval in seconds.
-
-    Returns:
-        tuple: (stop_flag, usage_dict, thread)
-    """
-    process = psutil.Process()
-    stop_flag = {"stop": False}
-
-    current_time = datetime.now().strftime("%H:%M:%S")
-
-    def collect():
-        while not stop_flag["stop"]:
-            current_time = datetime.now().strftime("%H:%M:%S")
-            usage["time"].append(current_time)
-            usage["cpu"].append(psutil.cpu_percent(interval=None))
-            usage["ram"].append(psutil.virtual_memory().used / 1024 / 1024)  # RAM totale in MB
-            
-            if check_gpu():
-                handle = nvmlDeviceGetHandleByIndex(0)  # Prima GPU
-                mem_info = nvmlDeviceGetMemoryInfo(handle)
-                usage["gpu"].append(nvmlDeviceGetUtilizationRates(handle).gpu)  # Utilizzo GPU in %
-            
-            time.sleep(interval)
-            usage["event"].append("Monitoring")
-        
-        if check_gpu():
-            nvmlShutdown()  # Chiude la gestione della GPU
-
-    thread = threading.Thread(target=collect)
-    thread.start()
-    return stop_flag, usage, thread
-
+#---------------------------------------------------------------------------------------------------------------------------
+# This function is used to save the CSV file.
+#---------------------------------------------------------------------------------------------------------------------------
 def save_resource_data_to_csv(resource_data):
 
     current_time = datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
@@ -301,25 +322,34 @@ def for_the_moment():
         stop_flag, resources_consumption, thread = monitor_resources(interval=0.1)
     return stop_flag, resources_consumption, thread
 '''
-if __name__ == "__main__":
-    # Main block: runs when the script is executed directly
 
-    # Fetch API key from environment variables
-    # OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+#---------------------------------------------------------------------------------------------------------------------------
+#                                                               MAIN
+#---------------------------------------------------------------------------------------------------------------------------
+if __name__ == "__main__":
     
     first_conversation()
     # stop_flag, resources_consumption, thread = for_the_moment()
 
     #sd.default.device = (input_device_selected, output_device_selected)
    
-    start = time.time()
+    start = time.time() # Set starting time
     
+    #  -----
+    # | STT |
+    #  -----
     transcipted_audio, language = stt(usage)
+
+    #  -----
+    # | LLM |
+    #  -----
     usage["event"].append("Starting LLM")
-    # response = get_local_response(transcipted_audio) #ORIGINAL ONE
-    response = get_openai_response(transcipted_audio) # TESTING
-    # response = input("Simulated LLM answer: ")
+    response = get_openai_response(transcipted_audio)
     usage["event"].append(f"Ending LLM. Answer from LLM: {response}")
+
+    #  -----
+    # | TTS |
+    #  -----
     usage["event"].append("Starting TTS FLOW")
     main_tts(response, language)
     usage["event"].append(f"Ending TTS FLOW")
@@ -327,14 +357,17 @@ if __name__ == "__main__":
     save_resource_data_to_csv(resources_consumption)
 
     # Stop the thread for real-time resource monitoring
-    if stop_flag and thread:  # Verifica che esistano prima di tentare di fermarli
+    if stop_flag and thread:
         stop_flag["stop"] = True 
         thread.join() 
     
+    # If the conversation ends, remove the file storing the state of is_new_conversation to ensure a fresh start for the next call.
     if os.path.exists(STATE_FILE):
         os.remove(STATE_FILE)
 
+    # Set ending time
     end = time.time()
     length = end - start
-    print(f"\nTime required: {length:.2f} seconds")
+
+    print(f"\nTime required for the conversation: {length:.2f} seconds")
 

@@ -4,7 +4,9 @@ import os
 # Fetch API key from environment variables
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
-### **OpenAI GPT API**
+#---------------------------------------------------------------------------------------------------------------------------
+# OpenAI GPT API.
+#---------------------------------------------------------------------------------------------------------------------------
 def get_openai_response(prompt_text, model="gpt-3.5-turbo"):
     """
     Sends a prompt string to OpenAI's API and returns the generated response as a string.
@@ -34,17 +36,3 @@ def get_openai_response(prompt_text, model="gpt-3.5-turbo"):
 
     except Exception as e:
         f"An error occurred (OpenAI): {str(e)}"
-
-'''
-if __name__ == "__main__":
-    # Main block: runs when the script is executed directly
-
-    # Prompt the user for input
-    user_input = input("Enter your prompt: ")
-
-    # Call the function with the user's input and get the API's response
-    response = get_openai_response(user_input)
-
-    # Print the response returned from the OpenAI API
-    print(f"OpenAI Response:\n{response}")
-'''
