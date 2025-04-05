@@ -29,9 +29,6 @@ def stt(usage):
     # Ignore warnings
     warnings.filterwarnings("ignore", message="FP16 is not supported on CPU; using FP32 instead")
 
-    # Record audio from microphone
-    audio_file = record_audio()
-
     # Initialize VAD
     vad = webrtcvad.Vad()
     vad.set_mode(1)  # Set aggressiveness mode (0-3)
@@ -64,6 +61,9 @@ def stt(usage):
         write(FILENAME, SAMPLE_RATE, recording)
         return FILENAME
 
+    # Record audio from microphone
+    audio_file = record_audio()
+    
     # Audio transcription
     result = model.transcribe(audio_file)
 

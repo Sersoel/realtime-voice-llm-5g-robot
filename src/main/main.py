@@ -5,8 +5,9 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__))))
 
 from SPEECH_TO_TEXT.speech_to_text import stt
 from TEXT_TO_SPEECH.text_to_speech import text_to_speech, ask_user_satisfaction
-from LLM_REQUEST.openai_model import get_openai_response
-from LLM_REQUEST.local_model import get_local_response
+from llm.handlers.openai_handler import get_openai_response
+# from LLM_REQUEST.openai_model import get_openai_response
+# from LLM_REQUEST.local_model import get_local_response
 
 import time
 import subprocess
@@ -83,18 +84,18 @@ def monitor_resources(interval=0.1):
             current_time = datetime.now().strftime("%H:%M:%S")
             usage["time"].append(current_time)
             usage["cpu"].append(psutil.cpu_percent(interval=None))
-            usage["ram"].append(psutil.virtual_memory().used / 1024 / 1024)  # RAM totale in MB
+            usage["ram"].append(psutil.virtual_memory().used / 1024 / 1024)  # RAM (MB)
             
             if check_gpu():
-                handle = nvmlDeviceGetHandleByIndex(0)  # Prima GPU
+                handle = nvmlDeviceGetHandleByIndex(0)
                 mem_info = nvmlDeviceGetMemoryInfo(handle)
-                usage["gpu"].append(nvmlDeviceGetUtilizationRates(handle).gpu)  # Utilizzo GPU in %
+                usage["gpu"].append(nvmlDeviceGetUtilizationRates(handle).gpu)  # GPU (%)
             
             time.sleep(interval)
             usage["event"].append("Monitoring")
         
         if check_gpu():
-            nvmlShutdown()  # Chiude la gestione della GPU
+            nvmlShutdown()
 
     thread = threading.Thread(target=collect)
     thread.start()
@@ -315,14 +316,17 @@ def save_resource_data_to_csv(resource_data):
 # This is a function implemented by Chiara because she doesn't have the possibility to select the input and output device using WSL.
 def for_the_moment():
     global is_new_conversation
+    print(f"is_new_conversation: {is_new_conversation}")
+
     if is_new_conversation:
         is_new_conversation = False
         save_state(is_new_conversation)
         print(f"is_new_conversation: {is_new_conversation}")
-        stop_flag, resources_consumption, thread = monitor_resources(interval=0.1)
-    return stop_flag, resources_consumption, thread
+        stop_flag, resources_consumption, monitor_thread = monitor_resources(interval=0.1)
+        print(f"Data: {stop_flag}, {resources_consumption}, {monitor_thread}")
+    # TODO: Need to fix the case if the first STT is empty - LLM answer - STT again and not able to return the previous parameters
+    return stop_flag, resources_consumption, monitor_thread
 '''
-
 #---------------------------------------------------------------------------------------------------------------------------
 #                                                               MAIN
 #---------------------------------------------------------------------------------------------------------------------------
@@ -364,7 +368,7 @@ if __name__ == "__main__":
     # If the conversation ends, remove the file storing the state of is_new_conversation to ensure a fresh start for the next call.
     if os.path.exists(STATE_FILE):
         os.remove(STATE_FILE)
-
+    
     # Set ending time
     end = time.time()
     length = end - start
