@@ -1,15 +1,22 @@
+# We're currently using Whisper as our STT. 
+# TODO: However, its lower accuracy motivates us to find an alternative model that is better supported by our PC.
+
 import whisper
 import time
 import warnings
 import sounddevice as sd
 from scipy.io.wavfile import write
 import os
-import webrtcvad # installed with pip install webrtcvad
+import webrtcvad
 import numpy as np
 
+#---------------------------------------------------------------------------------------------------------------------------
+# This is the function used for the STT.
+#---------------------------------------------------------------------------------------------------------------------------
+def stt(usage):
+    # Log used for the CSV file for real time resources monitoring
+    usage["event"].append("Starting STT")
 
-def stt():
-    
     # Recording setup
     SAMPLE_RATE = 16000  # Sample rate required by webrtcvad
     FRAME_DURATION_MS = 30  # Frame duration in milliseconds
@@ -26,6 +33,7 @@ def stt():
     vad = webrtcvad.Vad()
     vad.set_mode(1)  # Set aggressiveness mode (0-3)
 
+    # Define the function to record audio from microphone
     def record_audio():
         """ Record microphone audio until silence is detected """
         print("\nStart recording... Say something!")
@@ -55,21 +63,20 @@ def stt():
 
     # Record audio from microphone
     audio_file = record_audio()
-
-    start = time.time()
-
+    
     # Audio transcription
     result = model.transcribe(audio_file)
 
-    end = time.time()
-    length = end - start
-
+    # TODO: Create a prompt with all messages!
     # Print the transcription
     print("\nDetected language: " + result["language"])
     print("\nAudio transcription: " + result["text"])
-    print(f"\nTime required: {length:.2f} secondi")
 
     # Remove the temporary audio file
     os.remove(audio_file)
 
+    # Log used for the CSV file for real time resources monitoring
+    usage["event"].append(f"Ending STT. Request: {result['text']}")
+
+    # Return the output (text and language) for the LLM
     return result["text"], result["language"]

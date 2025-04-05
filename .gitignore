@@ -1,7 +1,4 @@
-src/LLM_REQUEST/Meta-Llama-3-8B-Instruct.Q4_K_M.gguf
-src/LLM_REQUEST/Mistral-7b-chat-finetune-veechan.Q4_K_M.gguf
 src/main/env/
-src/main/LLM_REQUEST/Meta-Llama-3-8B-Instruct.Q4_K_M.gguf
 src/main/uv.lock
 
 # macOS system files

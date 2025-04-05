@@ -1,4 +1,4 @@
-# We're using gTTS, a Google's implementation of TTS, which support both English and Italian (now we're setting the language with a variable but we should receive the correct language from STT).
+# We're using gTTS, a Google's implementation of TTS, which support both English and Italian (we should receive the correct language from STT).
 
 import time
 import threading
@@ -14,23 +14,16 @@ import os
 import string
 import subprocess
 
-# Add the main folder (src) to the Python search path
+# Add the main folder (src) to the Python search to save a temporary audio in the folder to reproduce the audio
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from SPEECH_TO_TEXT.speech_to_text import stt  # Import the stt function from the speech_to_text.py module
+from SPEECH_TO_TEXT.speech_to_text import stt
 
-'''
-def translate_text(text, target_language):
-    """Translate text into the target language."""
-    try:
-        translated = translator.translate(text, dest=target_language)
-        return translated.text
-    except Exception as e:
-        print(f"Translation error: {e}")
-        return text
-'''
+#---------------------------------------------------------------------------------------------------------------------------
+# Define the library and the function to translate the default phrases written in English in the code, making them compatible 
+# with the detected language.
+#---------------------------------------------------------------------------------------------------------------------------
 from deep_translator import GoogleTranslator
-
 def translate_text(text, target_language):
     """Translate text into the target language."""
     try:
@@ -40,13 +33,14 @@ def translate_text(text, target_language):
         print(f"Translation error: {e}")
         return text
 
-# Function that handles text-to-speech conversion
-def text_to_speech(response, language):
-    start = time.time()
+#---------------------------------------------------------------------------------------------------------------------------
+# Function that handles text-to-speech conversion.
+#---------------------------------------------------------------------------------------------------------------------------
+def text_to_speech(response, language, usage):
+    usage["event"].append(f"Starting TTS (function): {response}")
 
     # Create the audio file using gTTS
     tts = gTTS(text=response, lang=language)
-    # output_audio = "/Users/soel/projects/uni/SE/se24-p23/src/main/output.mp3"
     output_audio = os.path.join(os.path.dirname(__file__), "output.mp3")
     print(f"Path output file: {output_audio}")
     tts.save(output_audio)
@@ -70,27 +64,27 @@ def text_to_speech(response, language):
     print("\nPlaying audio...")
     sd.play(audio_data, samplerate=sample_rate)
 
-    end = time.time()
-    length = end - start
-
     sd.wait()
-    # Remove both audio files
+    # Remove both temporary audio files
     os.remove(output_audio)
     os.remove(output_audio_wav)
     print("Playback completed.")
+    usage["event"].append(f"Ending TTS: {response}")
 
-# Function to get user response with a timeout
-def get_user_response_with_timeout(timeout=20):
+#---------------------------------------------------------------------------------------------------------------------------
+# Function to get user response with a timeout.
+#---------------------------------------------------------------------------------------------------------------------------
+def get_user_response_with_timeout(usage, timeout=30):
     response = None
 
     def get_response():
         nonlocal response
         try:
-            response, _ = stt()
+            response, _ = stt(usage)
             print(f"stt() returned: {response}")  # Debug
         except Exception as e:
             print(f"Error during speech recognition: {e}")
-            response = "ERROR"  # Restituiamo un valore esplicito
+            response = "ERROR" 
 
     response_thread = threading.Thread(target=get_response, daemon=True)
     response_thread.start()
@@ -103,25 +97,31 @@ def get_user_response_with_timeout(timeout=20):
 
     return response
 
-# Function to ask the user about their satisfaction
+#---------------------------------------------------------------------------------------------------------------------------
+# It could be possible that the translator puts some accents that the speaker doesn't reconignise.
+#---------------------------------------------------------------------------------------------------------------------------
 import string
 import subprocess
 import unicodedata
 
-# It could be possible that the translator puts some accents that the speaker doesn't reconignise.
 def remove_accents(input_str):
     """Removes accents from a string."""
     nfkd_form = unicodedata.normalize('NFKD', input_str)
     return ''.join([c for c in nfkd_form if not unicodedata.combining(c)])
 
-def ask_user_satisfaction(language):
+#---------------------------------------------------------------------------------------------------------------------------
+# Function to ask the user about their satisfaction.
+#---------------------------------------------------------------------------------------------------------------------------
+def ask_user_satisfaction(language, usage):
     """Ask the user if they are satisfied with the response."""
-    response = get_user_response_with_timeout(timeout=20)
+    response = get_user_response_with_timeout(usage, timeout=30)
+    usage["event"].append(f"Are the user satisfied? (answer from STT): {response}")
 
     if response is None or response.strip() == "":
         print(f"User response (cleaned): {response}")
         translated = translate_text("I didn't hear your response in time. Please respond quickly next time.", language)
-        text_to_speech(translated, language)
+        text_to_speech(translated, language, usage)
+        usage["event"].append("Ending TTS: Timeout response")
         return
 
     response = response.strip().lower().translate(str.maketrans('', '', string.punctuation))
@@ -132,26 +132,30 @@ def ask_user_satisfaction(language):
     print(f"words: {words}")
     if yes_translated in words:
         reply = translate_text("Ok, do you need something else?", language)
-        text_to_speech(reply, language)
-        handle_follow_up(language)
+        text_to_speech(reply, language, usage)
+        handle_follow_up(language, usage)
     elif no_translated in words:
         reply = translate_text("Ok, tell me again!", language)
-        text_to_speech(reply, language)
+        text_to_speech(reply, language, usage)
         return subprocess.run(["python3", "main.py"])
     else:
         reply = translate_text("I didn't understand. Yes or No?", language)
-        text_to_speech(reply, language)
-        return ask_user_satisfaction(language)
+        text_to_speech(reply, language, usage)
+        return ask_user_satisfaction(language, usage)
 
-
-def handle_follow_up(language):
+#---------------------------------------------------------------------------------------------------------------------------
+# Function to ask the user if they want to continue the conversation.
+#---------------------------------------------------------------------------------------------------------------------------
+def handle_follow_up(language, usage):
     """Handle follow-up interactions."""
-    follow_up_response = get_user_response_with_timeout(timeout=20)
+    follow_up_response = get_user_response_with_timeout(usage, timeout=30)
+    usage["event"].append(f"Does the user want to continue the conversation?: {follow_up_response}")
 
     if follow_up_response is None or follow_up_response.strip() == "":
         print(f"User response (cleaned): {follow_up_response}")
         translated = translate_text("I didn't hear your response in time. Please respond quickly next time.", language)
-        text_to_speech(translated, language)
+        text_to_speech(translated, language, usage)
+        usage["event"].append("Ending TTS: Timeout response")
         return
 
     follow_up_response = follow_up_response.strip().lower().translate(str.maketrans('', '', string.punctuation))
@@ -162,13 +166,13 @@ def handle_follow_up(language):
     print(f"words: {words}")
     if yes_translated in words:
         reply = translate_text("Great! Tell me more.", language)
-        text_to_speech(reply, language)
+        text_to_speech(reply, language, usage)
         return subprocess.run(["python3", "main.py"])  # Ask for another response
     elif no_translated in words:
         reply = translate_text("Alright, have a great day!", language)
-        text_to_speech(reply, language)
+        text_to_speech(reply, language, usage)
         return
     else:
         reply = translate_text("I didn't understand. Please answer with Yes or No.", language)
-        text_to_speech(reply, language)
-        return handle_follow_up(language) 
+        text_to_speech(reply, language, usage)
+        return handle_follow_up(language, usage) 
