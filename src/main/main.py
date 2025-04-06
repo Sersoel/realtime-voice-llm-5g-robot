@@ -6,8 +6,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__))))
 from SPEECH_TO_TEXT.speech_to_text import stt
 from TEXT_TO_SPEECH.text_to_speech import text_to_speech, ask_user_satisfaction
 from llm.handlers.openai_handler import get_openai_response
-# from LLM_REQUEST.openai_model import get_openai_response
-# from LLM_REQUEST.local_model import get_local_response
+from pynvml import nvmlInit, nvmlDeviceGetHandleByIndex, nvmlDeviceGetMemoryInfo, nvmlShutdown, nvmlDeviceGetUtilizationRates, NVMLError
 
 import time
 import subprocess
@@ -38,16 +37,30 @@ def load_state():
 
 # Load the state at start
 is_new_conversation = load_state()
+# Monitor globals
+monitor_thread = None
+stop_flag = None
+resources_consumption = None
 
 def first_conversation():
     global is_new_conversation
+    global stop_flag, usage, monitor_thread
+
+    print(f"is_new_conversation: {is_new_conversation}")
+
     if is_new_conversation:
-        ask_device_preferences()
         is_new_conversation = False
         save_state(is_new_conversation)
         print(f"is_new_conversation: {is_new_conversation}")
-        stop_flag, resources_consumption, thread = monitor_resources(interval=0.1)
-    return stop_flag, resources_consumption, thread
+        ask_device_preferences()
+        stop_flag, usage, monitor_thread = monitor_resources(interval=0.1)
+        print(f"Data: {stop_flag}, {usage}, {monitor_thread}")
+    else:
+        if usage is None:
+            print("Error: usage is None!")
+        else:
+           print("Monitor already running, using existing references.")
+    return stop_flag, usage, monitor_thread
 
 #---------------------------------------------------------------------------------------------------------------------------
 # This section is composed by functions used for real time resources monitoring.
@@ -58,44 +71,41 @@ usage = {"time": [], "cpu": [], "ram": [], "gpu": [], "event": []}
 # A function used for the CSV file to determine whether to include the GPU resources column based on its availability on the PC
 def check_gpu():
     try:
-        from pynvml import nvmlInit, nvmlDeviceGetHandleByIndex, nvmlDeviceGetMemoryInfo, nvmlShutdown, nvmlDeviceGetUtilizationRates
         nvmlInit()
+        nvmlShutdown()
         return True
-    except ImportError:
+    except NVMLError:
         return False
 
 def monitor_resources(interval=0.1):
-    """
-    Tracks CPU and memory usage over time in a background thread.
-
-    Args:
-        interval (float): Sampling interval in seconds.
-
-    Returns:
-        tuple: (stop_flag, usage_dict, thread)
-    """
     process = psutil.Process()
     stop_flag = {"stop": False}
-
-    current_time = datetime.now().strftime("%H:%M:%S")
+    gpu_available = check_gpu()
 
     def collect():
-        while not stop_flag["stop"]:
-            current_time = datetime.now().strftime("%H:%M:%S")
-            usage["time"].append(current_time)
-            usage["cpu"].append(psutil.cpu_percent(interval=None))
-            usage["ram"].append(psutil.virtual_memory().used / 1024 / 1024)  # RAM (MB)
-            
-            if check_gpu():
-                handle = nvmlDeviceGetHandleByIndex(0)
-                mem_info = nvmlDeviceGetMemoryInfo(handle)
-                usage["gpu"].append(nvmlDeviceGetUtilizationRates(handle).gpu)  # GPU (%)
-            
-            time.sleep(interval)
-            usage["event"].append("Monitoring")
-        
-        if check_gpu():
-            nvmlShutdown()
+        if gpu_available:
+            nvmlInit()
+        try:
+            while not stop_flag["stop"]:
+                current_time = datetime.now().strftime("%H:%M:%S")
+                usage["time"].append(current_time)
+                usage["cpu"].append(psutil.cpu_percent(interval=None))
+                usage["ram"].append(psutil.virtual_memory().used / 1024 / 1024)
+
+                if gpu_available:
+                    handle = nvmlDeviceGetHandleByIndex(0)
+                    usage["gpu"].append(nvmlDeviceGetUtilizationRates(handle).gpu)
+                else:
+                    usage["gpu"].append("N/A")
+
+                usage["event"].append("Monitoring")
+
+                save_resource_data_to_csv(usage, append=True)
+
+                time.sleep(interval)
+        finally:
+            if gpu_available:
+                nvmlShutdown()
 
     thread = threading.Thread(target=collect)
     thread.start()
@@ -281,59 +291,67 @@ def main_tts(response_text, language):
 #---------------------------------------------------------------------------------------------------------------------------
 # This function is used to save the CSV file.
 #---------------------------------------------------------------------------------------------------------------------------
-def save_resource_data_to_csv(resource_data):
+# Aggiungi una variabile globale per il percorso del file CSV
+csv_file_path = None
 
-    current_time = datetime.now().strftime("%Y-%m-%d_%H:%M:%S")
-    csv_file_name = f"resource_usage_data_{current_time}.csv"
-    csv_file_path = os.path.join(os.path.dirname(__file__), csv_file_name)
+def save_resource_data_to_csv(resource_data, append=False):
+    global csv_file_path
+    
+    if csv_file_path is None:
+        current_time = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")  # Nome file con timestamp
+        csv_file_path = os.path.join(os.path.dirname(__file__), f"resource_usage_data_{current_time}.csv")
+    
+    mode = 'a' if append else 'w'
 
-    # Write data into the csv file
-    with open(csv_file_path, mode='w', newline='') as file:
+    # Write the data in the CSV
+    with open(csv_file_path, mode=mode, newline='') as file:
         writer = csv.writer(file)
 
-        if check_gpu():
-            # Title of each column in the csv file
-            writer.writerow(["Time (seconds)", "CPU Usage (%)", "RAM Usage (MB)", "GPU Usage (%)", "Event"])
-            # Data:
-            for i in range(len(resource_data["time"])):
-                writer.writerow([resource_data["time"][i], 
-                                resource_data["cpu"][i], 
-                                resource_data["ram"][i],
-                                resource_data["gpu"][i],
-                                resource_data["event"][i]
-                                ])
-        else:
-            # Title of each column in the csv file
-            writer.writerow(["Time (seconds)", "CPU Usage (%)", "RAM Usage (MB)", "Event"])
-            for i in range(len(resource_data["time"])):
-                writer.writerow([resource_data["time"][i], 
-                                resource_data["cpu"][i], 
-                                resource_data["ram"][i],
-                                resource_data["event"][i]
-                                ]) 
-    return
+        if not append:
+            if check_gpu():
+                writer.writerow(["Time (seconds)", "CPU Usage (%)", "RAM Usage (MB)", "GPU Usage (%)", "Event"])
+            else:
+                writer.writerow(["Time (seconds)", "CPU Usage (%)", "RAM Usage (MB)", "Event"])
+
+        for i in range(len(resource_data["time"])):
+            row = [resource_data["time"][i], 
+                   resource_data["cpu"][i], 
+                   resource_data["ram"][i]]
+            
+            # Add GPU if available
+            if check_gpu():
+                row.append(resource_data["gpu"][i])
+            row.append(resource_data["event"][i])
+            
+            writer.writerow(row)
 '''
 # This is a function implemented by Chiara because she doesn't have the possibility to select the input and output device using WSL.
 def for_the_moment():
     global is_new_conversation
+    global stop_flag, usage, monitor_thread
+
     print(f"is_new_conversation: {is_new_conversation}")
 
     if is_new_conversation:
         is_new_conversation = False
         save_state(is_new_conversation)
         print(f"is_new_conversation: {is_new_conversation}")
-        stop_flag, resources_consumption, monitor_thread = monitor_resources(interval=0.1)
-        print(f"Data: {stop_flag}, {resources_consumption}, {monitor_thread}")
-    # TODO: Need to fix the case if the first STT is empty - LLM answer - STT again and not able to return the previous parameters
-    return stop_flag, resources_consumption, monitor_thread
+        stop_flag, usage, monitor_thread = monitor_resources(interval=0.1)
+        print(f"Data: {stop_flag}, {usage}, {monitor_thread}")
+    else:
+        if usage is None:
+            print("Error: usage is None!")
+        else:
+           print("Monitor already running, using existing references.")
+    return stop_flag, usage, monitor_thread
 '''
 #---------------------------------------------------------------------------------------------------------------------------
 #                                                               MAIN
 #---------------------------------------------------------------------------------------------------------------------------
 if __name__ == "__main__":
     
-    first_conversation()
-    # stop_flag, resources_consumption, thread = for_the_moment()
+    stop_flag, usage, thread = first_conversation()
+    # stop_flag, usage, thread = for_the_moment()
 
     #sd.default.device = (input_device_selected, output_device_selected)
    
@@ -343,6 +361,7 @@ if __name__ == "__main__":
     # | STT |
     #  -----
     transcipted_audio, language = stt(usage)
+    print(f"{usage}")
 
     #  -----
     # | LLM |
@@ -357,8 +376,6 @@ if __name__ == "__main__":
     usage["event"].append("Starting TTS FLOW")
     main_tts(response, language)
     usage["event"].append(f"Ending TTS FLOW")
-
-    save_resource_data_to_csv(resources_consumption)
 
     # Stop the thread for real-time resource monitoring
     if stop_flag and thread:
