@@ -5,7 +5,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__))))
 
 from SPEECH_TO_TEXT.speech_to_text import stt
 from TEXT_TO_SPEECH.text_to_speech import text_to_speech, ask_user_satisfaction
-from llm.handlers.openai_handler import get_openai_response
+from llm.prompt import run_prompt
 from pynvml import nvmlInit, nvmlDeviceGetHandleByIndex, nvmlDeviceGetMemoryInfo, nvmlShutdown, nvmlDeviceGetUtilizationRates, NVMLError
 
 import time
@@ -367,7 +367,7 @@ if __name__ == "__main__":
     # | LLM |
     #  -----
     usage["event"].append("Starting LLM")
-    response = get_openai_response(transcipted_audio)
+    response = run_prompt(transcipted_audio, model="mistral", backend="gguf", threads=4)
     usage["event"].append(f"Ending LLM. Answer from LLM: {response}")
 
     #  -----
