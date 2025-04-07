@@ -37,34 +37,33 @@ def run_prompt(
         str: Result string or model response
     """
     model_registry = load_model_registry()
-    model_name = resolve_model_name(model, model_registry)
 
     if model == "all":
         dispatch = build_model_dispatch(model_registry, backend, threads)
         handle_model_all(dispatch, export_format=export_format, realtime=realtime)
         return "[INFO] Benchmark for all models complete."
 
+    # Direct OpenAI handler
+    if model.lower() == "openai":
+        if benchmark_mode:
+            result = benchmark(get_openai_response, prompt_text, realtime)
+            return format_benchmark_result(result)
+        return get_openai_response(prompt_text)
+
+    model_name = resolve_model_name(model, model_registry)
     if model_name is None:
         raise ValueError(f"[ERROR] Unsupported model or alias: {model}")
 
     dispatch = build_model_dispatch(model_registry, backend, threads)
-    model_fn = dispatch[model_name]
+    model_fn = dispatch.get(model_name)
+    if model_fn is None:
+        raise RuntimeError(f"[ERROR] No handler found for {model_name}")
 
     if benchmark_mode:
         result = benchmark(model_fn, prompt_text, realtime=realtime)
         return format_benchmark_result(result)
 
     return model_fn(prompt_text)
-
-
-def format_benchmark_result(result: dict) -> str:
-    return (
-        f"\nPrompt: {result['prompt']}\n"
-        f"Response: {result['response']}\n\n"
-        f"Time: {result['execution_time_sec']}s | "
-        f"Mem: {result['memory_usage_mb']}MB | "
-        f"CPU Avg: {result['cpu_percent_avg']}%\n"
-    )
 
 
 def build_model_dispatch(model_registry: dict, backend: str, threads: int) -> dict:
@@ -108,6 +107,16 @@ def handle_model_all(dispatch, export_format=None, realtime=False):
 
     print(f"[INFO] Running benchmark for all models on {len(prompts)} prompts...")
     benchmark_all_models(prompts, dispatch, export_format=export_format, realtime=realtime)
+
+
+def format_benchmark_result(result: dict) -> str:
+    return (
+        f"\nPrompt: {result['prompt']}\n"
+        f"Response: {result['response']}\n\n"
+        f"Time: {result['execution_time_sec']}s | "
+        f"Mem: {result['memory_usage_mb']}MB | "
+        f"CPU Avg: {result['cpu_percent_avg']}%\n"
+    )
 
 
 def print_available_models(model_registry: dict):
