@@ -1,5 +1,6 @@
-# src/main/llm/handlers/shared_handler.py
-
+import contextlib
+import sys
+import io
 import os
 import json
 import urllib.request
@@ -15,8 +16,8 @@ except ImportError:
 
 
 GGUF_CONFIG_FILENAME = "gguf_models.json"
-DEFAULT_CONTEXT_LENGTH = 4096
-DEFAULT_MAX_TOKENS = 200
+DEFAULT_CONTEXT_LENGTH = 8192
+DEFAULT_MAX_TOKENS = 500
 
 
 def ensure_gguf_model(model_key: str) -> str:
@@ -58,6 +59,23 @@ def ensure_gguf_model(model_key: str) -> str:
     return str(model_path)
 
 
+@contextlib.contextmanager
+def suppress_stdout_stderr():
+    """
+    A context manager to suppress C-level stdout/stderr (e.g. from llama.cpp).
+    """
+    with open(os.devnull, 'w') as devnull:
+        old_stdout = sys.stdout
+        old_stderr = sys.stderr
+        sys.stdout = devnull
+        sys.stderr = devnull
+        try:
+            yield
+        finally:
+            sys.stdout = old_stdout
+            sys.stderr = old_stderr
+
+
 def run_llama_cpp(model_path: str, prompt_text: str, threads: int = os.cpu_count()) -> str:
     """
     Runs inference using llama.cpp with a GGUF model.
@@ -73,20 +91,22 @@ def run_llama_cpp(model_path: str, prompt_text: str, threads: int = os.cpu_count
     if not LLAMA_CPP_AVAILABLE:
         raise RuntimeError("llama_cpp module not installed.")
 
-    llm = LlamaCpp(
-        model_path=model_path,
-        n_threads=threads,
-        n_ctx=DEFAULT_CONTEXT_LENGTH,
-        n_gpu_layers=-1,      # Set based on hardware support
-        backend='metal',      # Options: 'cpu', 'cuda', 'metal'
-        temperature=0.7,
-        top_k=40,
-        top_p=0.95,
-        repeat_penalty=1.1,
-        verbose=False
-    )
+    with suppress_stdout_stderr():
+        llm = LlamaCpp(
+            model_path=model_path,
+            n_threads=threads,
+            n_ctx=DEFAULT_CONTEXT_LENGTH,
+            n_gpu_layers=-1,      # Set based on hardware support
+            backend='metal',      # Options: 'cpu', 'cuda', 'metal'
+            temperature=0.7,
+            top_k=50,
+            top_p=0.92,
+            repeat_penalty=1.1,
+            verbose=False
+        )
 
-    response = llm(prompt_text, max_tokens=DEFAULT_MAX_TOKENS)
+        response = llm(prompt_text, max_tokens=DEFAULT_MAX_TOKENS)
+
     return response["choices"][0]["text"].strip()
 
 

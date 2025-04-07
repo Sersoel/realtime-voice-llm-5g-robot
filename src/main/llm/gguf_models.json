@@ -1,10 +1,98 @@
 {
-  "llama": {
-    "gguf_path": "models/llama-2-7b-chat.gguf",
-    "download_url": "https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGUF/resolve/main/llama-2-7b-chat.Q4_K_M.gguf"
+  "llama2-Q4": {
+    "gguf_path": "models/llama-2-7b-chat.Q4_K_M.gguf",
+    "download_url": "https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGUF/resolve/main/llama-2-7b-chat.Q4_K_M.gguf",
+    "aliases": ["llama-2-q4", "llama2-q4", "llama2q4", "lm2q4"],
+    "description": "LLaMA 2 Chat (7B)",
+    "hf_id": "TheBloke/Llama-2-7B-Chat-GGUF",
+    "quant": "Q4_K_M"
+  },
+  "llama2-Q5": {
+    "gguf_path": "models/llama-2-7b-chat.Q5_K_M.gguf",
+    "download_url": "https://huggingface.co/TheBloke/Llama-2-7B-Chat-GGUF/resolve/main/llama-2-7b-chat.Q5_K_M.gguf",
+    "aliases": ["llama-2-q5", "llama2-q5", "llama2q5", "lm2q5"],
+    "description": "LLaMA 2 Chat (7B) - Q5_K_M",
+    "hf_id": "TheBloke/Llama-2-7B-Chat-GGUF",
+    "quant": "Q5_K_M"
+  },
+  "llama3": {
+    "gguf_path": "models/llama-3-8b-instruct.Q4_K_M.gguf",
+    "download_url": "https://huggingface.co/TheBloke/Llama-3-8B-Instruct-GGUF/resolve/main/llama-3-8b-instruct.Q4_K_M.gguf",
+    "aliases": ["llama-3"],
+    "description": "LLaMA 3 Instruct (8B)",
+    "hf_id": "TheBloke/Llama-3-8B-Instruct-GGUF",
+    "quant": "Q4_K_M"
+  },
+  "llama3.1": {
+    "gguf_path": "models/Meta-Llama-3.1-70B-Instruct-Q3_K_S.gguf",
+    "download_url": "https://huggingface.co/bartowski/Meta-Llama-3.1-70B-Instruct-GGUF/resolve/main/Meta-Llama-3.1-70B-Instruct-Q3_K_S.gguf",
+    "aliases": ["llama-3-1", "llama3.1"],
+    "description": "LLaMA 3.1 Instruct (70B)",
+    "hf_id": "bartowski/Meta-Llama-3.1-70B-Instruct-GGUF",
+    "quant": "Q3_K_S"
   },
   "mistral": {
     "gguf_path": "models/mistral-7b-instruct.gguf",
-    "download_url": "https://huggingface.co/TheBloke/Mistral-7B-Instruct-v0.1-GGUF/resolve/main/mistral-7b-instruct-v0.1.Q4_K_M.gguf"
+    "download_url": "https://huggingface.co/TheBloke/Mistral-7B-Instruct-v0.1-GGUF/resolve/main/mistral-7b-instruct-v0.1.Q4_K_M.gguf",
+    "aliases": ["mist"],
+    "description": "Mistral 7B Instruct v0.1",
+    "hf_id": "TheBloke/Mistral-7B-Instruct-v0.1-GGUF",
+    "quant": "Q4_K_M"
+  },
+  "phi-2": {
+    "gguf_path": "models/phi-2.Q4_K_M.gguf",
+    "download_url": "https://huggingface.co/TheBloke/phi-2-GGUF/resolve/main/phi-2.Q4_K_M.gguf",
+    "aliases": ["phi", "phi2"],
+    "description": "Phi-2 (lightweight, 2.7B)",
+    "hf_id": "TheBloke/phi-2-GGUF",
+    "quant": "Q4_K_M"
+  },
+  "tinyllama": {
+    "gguf_path": "models/tinyllama-1.1b-chat-v1.0.Q5_K_M.gguf",
+    "download_url": "https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF/resolve/main/tinyllama-1.1b-chat-v1.0.Q5_K_M.gguf",
+    "aliases": ["tiny", "tllama"],
+    "description": "TinyLLaMA Chat (1.1B)",
+    "hf_id": "TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF",
+    "quant": "Q5_K_M"
+  },
+  "zephyr": {
+    "gguf_path": "models/zephyr-7b-alpha.Q4_K_M.gguf",
+    "download_url": "https://huggingface.co/TheBloke/zephyr-7B-alpha-GGUF/resolve/main/zephyr-7b-alpha.Q4_K_M.gguf",
+    "aliases": ["zeph"],
+    "description": "Zephyr 7B Alpha",
+    "hf_id": "TheBloke/zephyr-7B-alpha-GGUF",
+    "quant": "Q4_K_M"
+  },
+  "stablelm": {
+    "gguf_path": "models/stablelm-2-1_6b.Q4_K_M.gguf",
+    "download_url": "https://huggingface.co/TheBloke/StableLM-2-1_6B-GGUF/resolve/main/stablelm-2-1_6b.Q4_K_M.gguf",
+    "aliases": ["slm"],
+    "description": "StableLM 2 (1.6B)",
+    "hf_id": "TheBloke/StableLM-2-1_6B-GGUF",
+    "quant": "Q4_K_M"
+  },
+  "openchat": {
+    "gguf_path": "models/openchat-3.5-1210.Q4_K_M.gguf",
+    "download_url": "https://huggingface.co/TheBloke/openchat-3.5-1210-GGUF/resolve/main/openchat-3.5-1210.Q4_K_M.gguf",
+    "aliases": ["ochat"],
+    "description": "OpenChat 3.5",
+    "hf_id": "TheBloke/openchat-3.5-1210-GGUF",
+    "quant": "Q4_K_M"
+  },
+  "nous-hermes-2": {
+    "gguf_path": "models/nous-hermes-2-mistral.Q4_K_M.gguf",
+    "download_url": "https://huggingface.co/TheBloke/Nous-Hermes-2-Mistral-GGUF/resolve/main/nous-hermes-2-mistral.Q4_K_M.gguf",
+    "aliases": ["nous", "nous2", "nous-her2"],
+    "description": "Nous Hermes 2 (Mistral architecture, 7B)",
+    "hf_id": "TheBloke/Nous-Hermes-2-Mistral-GGUF",
+    "quant": "Q4_K_M"
+  },
+  "gemma-2": {
+    "gguf_path": "models/gemma-2-2b-it.Q4_K_M.gguf",
+    "download_url": "https://huggingface.co/MaziyarPanahi/gemma-2-2b-it-GGUF/resolve/main/gemma-2-2b-it.Q4_K_M.gguf",
+    "aliases": ["gemma2", "gem2", "gem-2"],
+    "description": "Models Google Gemma 2 2b It (2B)",
+    "hf_id": "MaziyarPanahi/gemma-2-2b-it-GGUF",
+    "quant": "Q4_K_M"
   }
 }
