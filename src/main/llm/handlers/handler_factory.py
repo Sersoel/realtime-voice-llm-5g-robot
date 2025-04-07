@@ -1,4 +1,4 @@
-from handlers.shared_handler import (
+from .shared_handler import (
     ensure_gguf_model,
     run_llama_cpp,
     run_transformer_model,

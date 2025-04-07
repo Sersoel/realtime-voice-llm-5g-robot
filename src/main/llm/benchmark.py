@@ -1,5 +1,3 @@
-# src/main/llm/benchmark.py
-
 import os
 import time
 import psutil

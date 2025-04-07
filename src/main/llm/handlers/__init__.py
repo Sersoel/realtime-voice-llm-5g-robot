@@ -1,5 +1,5 @@
-from handlers.registry_loader import load_model_registry
-from handlers.handler_factory import create_model_handler
+from .registry_loader import load_model_registry
+from .handler_factory import create_model_handler
 
 model_registry = load_model_registry()
 
