@@ -137,7 +137,7 @@ def ask_user_satisfaction(language, usage):
     elif no_translated in words:
         reply = translate_text("Ok, tell me again!", language)
         text_to_speech(reply, language, usage)
-        return subprocess.run(["python3", "main.py"])
+        return subprocess.run(["python3", "-m", "main.main"])
     else:
         reply = translate_text("I didn't understand. Yes or No?", language)
         text_to_speech(reply, language, usage)
@@ -167,7 +167,7 @@ def handle_follow_up(language, usage):
     if yes_translated in words:
         reply = translate_text("Great! Tell me more.", language)
         text_to_speech(reply, language, usage)
-        return subprocess.run(["python3", "main.py"])  # Ask for another response
+        return subprocess.run(["python3", "-m", "main.main"])  # Ask for another response
     elif no_translated in words:
         reply = translate_text("Alright, have a great day!", language)
         text_to_speech(reply, language, usage)
