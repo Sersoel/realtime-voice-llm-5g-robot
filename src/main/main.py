@@ -100,7 +100,7 @@ def monitor_resources(interval=0.1):
 
                 usage["event"].append("Monitoring")
 
-                save_resource_data_to_csv(usage, append=True)
+                # save_resource_data_to_csv(usage, append=True)
 
                 time.sleep(interval)
         finally:
@@ -381,6 +381,8 @@ if __name__ == "__main__":
     if stop_flag and thread:
         stop_flag["stop"] = True 
         thread.join() 
+
+    save_resource_data_to_csv(usage, append=True)
     
     # If the conversation ends, remove the file storing the state of is_new_conversation to ensure a fresh start for the next call.
     if os.path.exists(STATE_FILE):
