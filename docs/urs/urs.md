@@ -18,6 +18,7 @@
 | 1.1 | 27 May 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Revised according to the professor's notes on May 13, 2024. |
 | 2.1 | 22 Feb 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Document updates with the new goal of the project. |
 | 2.2 | 11 Mar 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Revised and updated the functional and non-functional requirements based on March 6th, 2025 meeting with Ericsson. |
+| 2.3 | 16 Apr 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Revised and updated both functional and non-functional requirements following the professor’s suggestions. |
 
 ## Table of Contents
 
@@ -154,13 +155,17 @@ The stakeholders involved in the GoNear project include:
 
 | ID  | Description | Priority |
 | --- | --- | --- |
-| 3.2.1 | Implement **Speech to Text (STT)** conversion locally on Jetson Orin or remotely on a PC server with Nvidia Quadro P5000. | M   |
-| 3.2.2 | Implement using of different local **LLM Models** for prompts. (alternatively, call a remote LLM API)| M   |
-| 3.2.3 | Implement **Text to Speech (TTS)** conversion locally on Jetson Orin or remotely on the PC server. | M   |
-| 3.2.4 | Analyze and **benchmark different STT and TTS models** to identify the best performance and model size. | M   |
-| 3.2.5 | Ensure **compatibility** with Jetson Orin Nano SDK 8 GB and JetPack 6.2. | M   |
-| 3.2.6 | Enable conversation **start/stop control** (silence detection, max duration, voice commands). | M   |
-| 3.2.7 | Use **RIVA** (STT & TTS) once GPU resources are available. | O   |
+| 3.2.1 | The system takes an audio file as input. | M |
+| 3.2.2 | The system shall be able to convert the audio file into text locally. | M |
+| 3.2.3 | The system shall be able to convert the audio file into text remotely. | M |
+| 3.2.4 | The transcribed text should be passed to an LLM for further processing. | M |
+| 3.2.5 | The LLM shall return a text response, which will then be converted into audio by the system. | M |
+| 3.2.6 | The system shall be able to generate an audio output file from the LLM response using TTS, either locally or remotely. | M |
+| 3.2.7 | The system shall guarantee conversation start/stop control (silence detection, max duration, voice commands). | M |
+| 3.2.8 | The system responds to user queries within 5 seconds under normal conditions. | M |
+| 3.2.9 | The system can select from a list of supported LLM models via CLI before starting a session. | D |
+| 3.2.10 | The system includes a Yes/No prompt for conversation closure in chatbot interactions. | D |
+| 3.2.11 | The system supports interaction in multiple languages (e.g., Italian). | D |
 
 <a name="non-functional-requirements"></a>
 
@@ -168,11 +173,10 @@ The stakeholders involved in the GoNear project include:
 
 | ID  | Description | Priority |
 | --- | --- | --- |
-| 3.3.1 | Implement **CLI options** to select input/output devices (microphone, speaker) | M   |
-| 3.3.2 | Implement a **resource monitoring (CPU/GPU/RAM)** with logging for analysis. | M   |
-| 3.3.3 | Provide **Real-time Response** with the lowest latency possible. | M   |
-| 3.3.4 | Allow users to choose **multiple LLM models** (OpenAI, LLaMA, Mistral) via CLI. | D   |
-| 3.3.5 | Include a **Yes/No prompt** for conversation closure in chatbot interactions. | D   |
-| 3.3.6 | Support interaction in **multiple languages** (Italian). | D   |
-| 3.3.7 | Design an intuitive graphical user interface (GUI) for easy interaction and configuration. | E   |
-| 3.3.8 | Keep the architecture open-ended for future integrations (e.g., emotion/gesture). | E   |
+| 3.3.1 | The system provides CLI options to select input/output devices (microphone, speaker). | M |
+| 3.3.2 | The system provides resource monitoring (CPU/GPU/RAM) with logging for analysis. | M |
+| 3.3.3 | The implementation provides analysis and benchmarks of STT, LLM, and TTS models to identify the best performance and model size monitoring CPU, GPU and RAM resources. | M |
+| 3.3.4 | The system should ensure compatibility with Jetson Orin Nano SDK 8 GB and JetPack 6.2. | M |
+| 3.3.5 | The system may use RIVA (STT & TTS) once GPU resources are available. | O |
+| 3.3.6 | The system includes an intuitive graphical user interface (GUI) for easy interaction and configuration. | E |
+| 3.3.7 | The system should maintain an open-ended architecture for future integrations (e.g., emotion/gesture recognition). | E |
