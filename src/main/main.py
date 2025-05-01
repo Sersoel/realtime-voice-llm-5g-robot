@@ -17,9 +17,54 @@ import psutil
 import csv
 
 #---------------------------------------------------------------------------------------------------------------------------
+# These two functions are used to guarantee that the program will be terminated correctly when the user presses CTRL+C 
+# or CTRL+Z eliminating the residual files and stopping the threads.
+#---------------------------------------------------------------------------------------------------------------------------
+
+import signal
+
+def cleanup_and_exit(signum=None, frame=None):
+    print("\n[INFO] Cleaning up before exit...")
+
+    if stop_flag and monitor_thread:
+        stop_flag["stop"] = True 
+        monitor_thread.join()
+
+    if os.path.exists(STATE_FILE):
+        os.remove(STATE_FILE)
+
+    remove_audio_files("main/TEXT_TO_SPEECH")
+    remove_audio_files("main")
+    
+    if signum == signal.SIGINT:
+        print("[INFO] Exiting due to CTRL+C")
+    elif signum == signal.SIGTSTP:
+        print("[INFO] Exiting due to CTRL+Z")
+    else:
+        print("[INFO] Normal exit")
+
+    sys.exit(0)
+
+signal.signal(signal.SIGINT, cleanup_and_exit)  # CTRL+C
+signal.signal(signal.SIGTERM, cleanup_and_exit) # kill
+signal.signal(signal.SIGTSTP, cleanup_and_exit) # CTRL+Z
+
+def remove_audio_files(directory):
+    # Check for .mp3 and .wav files and delete them
+    for filename in os.listdir(directory):
+        if filename.endswith(".mp3") or filename.endswith(".wav"):
+            file_path = os.path.join(directory, filename)
+            try:
+                os.remove(file_path)
+                print(f"Deleted file: {file_path}")
+            except Exception as e:
+                print(f"Error deleting {file_path}: {e}")
+
+#---------------------------------------------------------------------------------------------------------------------------
 # We need to find a way to save the state of the boolean variable (is_new_conversation) to prevent asking the user to select 
 # the input and output device again when the main function is called to continue the conversation.
 #---------------------------------------------------------------------------------------------------------------------------
+
 import pickle
 STATE_FILE = "state.pkl"
 
@@ -40,24 +85,23 @@ is_new_conversation = load_state()
 # Monitor globals
 monitor_thread = None
 stop_flag = None
-resources_consumption = None
 
 def first_conversation():
     global is_new_conversation
     global stop_flag, usage, monitor_thread
 
-    print(f"is_new_conversation: {is_new_conversation}")
+    # print(f"is_new_conversation out: {is_new_conversation}")
 
     if is_new_conversation:
         is_new_conversation = False
         save_state(is_new_conversation)
-        print(f"is_new_conversation: {is_new_conversation}")
+        # print(f"is_new_conversation in: {is_new_conversation}")
         ask_device_preferences()
         stop_flag, usage, monitor_thread = monitor_resources(interval=0.1)
-        print(f"Data: {stop_flag}, {usage}, {monitor_thread}")
+        # print(f"Data: {stop_flag}, {usage}, {monitor_thread}")
     else:
-        if usage is None:
-            print("Error: usage is None!")
+        if not usage or any(key not in usage for key in ['time', 'cpu', 'ram', 'gpu', 'event']):
+            print("Error: usage is incomplete or missing required keys!")
         else:
            print("Monitor already running, using existing references.")
     return stop_flag, usage, monitor_thread
@@ -107,15 +151,16 @@ def monitor_resources(interval=0.1):
             if gpu_available:
                 nvmlShutdown()
 
-    thread = threading.Thread(target=collect)
-    thread.start()
-    return stop_flag, usage, thread
+    monitor_thread = threading.Thread(target=collect)
+    monitor_thread.start()
+    return stop_flag, usage, monitor_thread
 
 #---------------------------------------------------------------------------------------------------------------------------
 # Define the library and the function to translate the default phrases written in English in the code, making them compatible 
 # with the detected language.
 #---------------------------------------------------------------------------------------------------------------------------
 from deep_translator import GoogleTranslator
+
 def translate_text(text, target_language):
     """Translate text into the target language."""
     try:
@@ -126,7 +171,7 @@ def translate_text(text, target_language):
         return text
 
 #---------------------------------------------------------------------------------------------------------------------------
-# This section is composed by five function for the input and output device selection.
+# This section is composed by seven functions for the input and output device selection.
 #---------------------------------------------------------------------------------------------------------------------------
 def ask_device_preferences():
     global is_new_conversation
@@ -142,7 +187,7 @@ def ask_device_preferences():
         print(f"{i}: {dev}")
 
     # Microphone selection
-    choice = int(input("\nSeleziona il dispositivo (inserisci numero): "))
+    choice = int(input("\nSelect the input device (insert the number): "))
     selected_alsa_device = input_devices[choice]
 
     input_device_selected = input_device_selection(selected_alsa_device)
@@ -163,7 +208,7 @@ def ask_device_preferences():
         print(f"{i}: {dev}")
 
     # Output device selection
-    choice = int(input("\nSeleziona il dispositivo di output (inserisci numero): "))
+    choice = int(input("\nSelect the output device (insert the number): "))
     selected_output_device = output_devices[choice]
 
     output_device_selected = output_device_selection(selected_output_device)
@@ -173,77 +218,132 @@ def ask_device_preferences():
 
     return input_device_selected, output_device_selected
 
+import platform
+
+def extract_language_code(language):
+    """Extracts only the language code, ignoring the region suffix (if present)."""
+    return language.split('_')[0]
+
+def get_system_language():
+    """Get the operating system's language and remove the region suffix."""
+    try:
+        if platform.system() == "Linux":
+            result = subprocess.run(["locale"], capture_output=True, text=True, check=True)
+            for line in result.stdout.splitlines():
+                if line.startswith("LANG="):
+                    language = line.split("=")[1].split(".")[0]
+                    return extract_language_code(language)  # Removes the region suffix
+        elif platform.system() == "Darwin":  # macOS
+            result = subprocess.run(["defaults", "read", "NSGlobalDomain", "AppleLanguages"], capture_output=True, text=True, check=True)
+            language = result.stdout.splitlines()[0].strip().strip('"')
+            return extract_language_code(language)  # Removes the region suffix
+        else:
+            print("Unsupported operating system.")
+            return None
+    except subprocess.CalledProcessError as e:
+        print(f"[ERROR] Command failed: {e}")
+        return None
+
 def get_input_devices():
-    """Execute 'pactl list sources' and returns the ALSA name of physical microphones"""
+    """Executes 'pactl list sources' and returns the input audio devices."""
     try:
-        # LINUX
-        # result = subprocess.run(["pactl", "list", "sources"], capture_output=True, text=True, check=True)
-        # lines = result.stdout.splitlines()
-        
-        # devices = []
+        system = platform.system()
+        language = get_system_language()  # Detect the system language
+        devices = []
 
-        #MACOS
-        result = subprocess.run(
-            ["SwitchAudioSource", "-a", "-t", "input"],
-            capture_output=True, text=True, check=True
-        )
-        lines = result.stdout.splitlines()
-        
-        devices = result.stdout.strip().split("\n")
+        # Keywords to translate
+        keywords = ["Source #", "Name:", "alsa.card_name"]
 
-        current_device = None
-        is_input_device = False
+        # Translate the keywords into the system's language
+        translated_keywords = [translate_text(keyword, language) for keyword in keywords]
 
-        for line in lines:
-            line = line.strip()
-            if line.startswith("Source #"):  # New device
-                current_device = None
-            elif line.startswith("Name") and "input" in line:
-                is_input_device = True
-            elif "alsa.card_name" in line and is_input_device:  # Find ALSA name
-                current_device = line.split("=", 1)[1].strip().replace('"', '')  # Clean up
-                devices.append(current_device)
-            
-        
+        if system == "Linux":
+            result = subprocess.run(
+                ["pactl", "list", "sources"],
+                capture_output=True, text=True, check=True
+            )
+            lines = result.stdout.splitlines()
+
+            current_device = None
+            is_input_device = False
+
+            for line in lines:
+                line = line.strip()
+                if line.startswith(translated_keywords[0]):  # "Source #" or translated
+                    current_device = None
+                    is_input_device = False
+                elif line.startswith(translated_keywords[1]) and "input" in line:
+                    is_input_device = True
+                elif translated_keywords[2] in line and is_input_device:
+                    current_device = line.split("=", 1)[1].strip().replace('"', '')
+                    devices.append(current_device)
+
+        elif system == "Darwin":  # macOS
+            result = subprocess.run(
+                ["SwitchAudioSource", "-a", "-t", "input"],
+                capture_output=True, text=True, check=True
+            )
+            devices = result.stdout.strip().split("\n")
+
+        else:
+            print(f"Operating system '{system}' not supported.")
+            return []
+
         return devices
+
     except subprocess.CalledProcessError:
-        print("System error: 'pactl list sources' failed.")
+        print("System error: command execution failed.")
         return []
-    
+
 def get_output_devices():
-    """Execute 'pactl list sinks' and returns the ALSA name of physical output devices."""
+    """Returns a list of output audio devices depending on the operating system."""
     try:
-        #LINUX
-        # result = subprocess.run(["pactl", "list", "sinks"], capture_output=True, text=True, check=True)
-        # lines = result.stdout.splitlines()
-        
-        # devices = []
+        system = platform.system()
+        language = get_system_language()  # Detect the system language
+        devices = []
 
-        #MACOS
-        result = subprocess.run(
-            ["SwitchAudioSource", "-a", "-t", "output"],
-            capture_output=True, text=True, check=True
-        )
-        lines = result.stdout.splitlines()
-        
-        devices = result.stdout.strip().split("\n")
+        # Keywords to translate
+        keywords = ["Sink #", "Name:", "alsa.card_name"]
 
-        current_device = None
-        is_output_device = False
+        # Translate the keywords into the system's language
+        translated_keywords = [translate_text(keyword, language) for keyword in keywords]
 
-        for line in lines:
-            line = line.strip()
-            if line.startswith("Sink #"):  # New device
-                current_device = None
-            elif line.startswith("Name") and "output" in line:
-                is_output_device = True
-            elif "alsa.card_name" in line and is_output_device:  # Find ALSA name
-                current_device = line.split("=", 1)[1].strip().replace('"', '')  # Clean up
-                devices.append(current_device)
-        
+        if system == "Linux":
+            result = subprocess.run(
+                ["pactl", "list", "sinks"],
+                capture_output=True, text=True, check=True
+            )
+            lines = result.stdout.splitlines()
+
+            current_device = None
+            is_output_device = False
+
+            for line in lines:
+                line = line.strip()
+                if line.startswith(translated_keywords[0]):  # "Sink #" or translated
+                    current_device = None
+                    is_output_device = False
+                elif line.startswith(translated_keywords[1]) and "output" in line:
+                    is_output_device = True
+                elif translated_keywords[2] in line and is_output_device:
+                    current_device = line.split("=", 1)[1].strip().replace('"', '')
+                    devices.append(current_device)
+
+        elif system == "Darwin":  # macOS
+            result = subprocess.run(
+                ["SwitchAudioSource", "-a", "-t", "output"],
+                capture_output=True, text=True, check=True
+            )
+            devices = result.stdout.strip().split("\n")
+
+        else:
+            print(f"Operating system '{system}' not supported.")
+            return []
+
         return devices
+
     except subprocess.CalledProcessError:
-        print("System error: 'pactl list sinks' failed.")
+        print("System error: command execution failed.")
         return []
     
 def input_device_selection(alsa_name):
@@ -291,14 +391,13 @@ def main_tts(response_text, language):
 #---------------------------------------------------------------------------------------------------------------------------
 # This function is used to save the CSV file.
 #---------------------------------------------------------------------------------------------------------------------------
-# Aggiungi una variabile globale per il percorso del file CSV
 csv_file_path = None
 
 def save_resource_data_to_csv(resource_data, append=False):
     global csv_file_path
     
     if csv_file_path is None:
-        current_time = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")  # Nome file con timestamp
+        current_time = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
         csv_file_path = os.path.join(os.path.dirname(__file__), f"resource_usage_data_{current_time}.csv")
     
     mode = 'a' if append else 'w'
@@ -324,73 +423,60 @@ def save_resource_data_to_csv(resource_data, append=False):
             row.append(resource_data["event"][i])
             
             writer.writerow(row)
-'''
-# This is a function implemented by Chiara because she doesn't have the possibility to select the input and output device using WSL.
-def for_the_moment():
-    global is_new_conversation
-    global stop_flag, usage, monitor_thread
 
-    print(f"is_new_conversation: {is_new_conversation}")
-
-    if is_new_conversation:
-        is_new_conversation = False
-        save_state(is_new_conversation)
-        print(f"is_new_conversation: {is_new_conversation}")
-        stop_flag, usage, monitor_thread = monitor_resources(interval=0.1)
-        print(f"Data: {stop_flag}, {usage}, {monitor_thread}")
-    else:
-        if usage is None:
-            print("Error: usage is None!")
-        else:
-           print("Monitor already running, using existing references.")
-    return stop_flag, usage, monitor_thread
-'''
 #---------------------------------------------------------------------------------------------------------------------------
 #                                                               MAIN
 #---------------------------------------------------------------------------------------------------------------------------
 if __name__ == "__main__":
+    try:
+        stop_flag, usage, monitor_thread = first_conversation()
+
+        #sd.default.device = (input_device_selected, output_device_selected)
     
-    stop_flag, usage, thread = first_conversation()
-    # stop_flag, usage, thread = for_the_moment()
+        start = time.time() # Set starting time
+        
+        #  -----
+        # | STT |
+        #  -----
+        transcipted_audio, language = stt(usage)
+        # print(f"{usage}")
 
-    #sd.default.device = (input_device_selected, output_device_selected)
-   
-    start = time.time() # Set starting time
+        #  -----
+        # | LLM |
+        #  -----
+        usage["event"].append("Starting LLM")
+        response = run_prompt(transcipted_audio, model="OpenAI", backend="gguf", threads=4)
+        usage["event"].append(f"Ending LLM. Answer from LLM: {response}")
+
+        #  -----
+        # | TTS |
+        #  -----
+        usage["event"].append("Starting TTS FLOW")
+        main_tts(response, language)
+        usage["event"].append(f"Ending TTS FLOW")
     
-    #  -----
-    # | STT |
-    #  -----
-    transcipted_audio, language = stt(usage)
-    print(f"{usage}")
-
-    #  -----
-    # | LLM |
-    #  -----
-    usage["event"].append("Starting LLM")
-    response = run_prompt(transcipted_audio, model="mistral", backend="gguf", threads=4)
-    usage["event"].append(f"Ending LLM. Answer from LLM: {response}")
-
-    #  -----
-    # | TTS |
-    #  -----
-    usage["event"].append("Starting TTS FLOW")
-    main_tts(response, language)
-    usage["event"].append(f"Ending TTS FLOW")
-
-    # Stop the thread for real-time resource monitoring
-    if stop_flag and thread:
-        stop_flag["stop"] = True 
-        thread.join() 
-
-    save_resource_data_to_csv(usage, append=True)
+    except Exception as e:
+        print(f"\n[ERROR] An unexpected error occurred: {e}")
     
-    # If the conversation ends, remove the file storing the state of is_new_conversation to ensure a fresh start for the next call.
-    if os.path.exists(STATE_FILE):
-        os.remove(STATE_FILE)
-    
-    # Set ending time
-    end = time.time()
-    length = end - start
+    finally:
 
-    print(f"\nTime required for the conversation: {length:.2f} seconds")
+        # Stop the thread for real-time resource monitoring
+        if stop_flag and monitor_thread:
+            stop_flag["stop"] = True 
+            monitor_thread.join() 
 
+        # save_resource_data_to_csv(usage, append=True)
+        
+        # If the conversation ends, remove the file storing the state of is_new_conversation to ensure a fresh start for the next call.
+        if os.path.exists(STATE_FILE):
+            os.remove(STATE_FILE)
+
+        # Remove .mp3 and .wav files from the SPEECH_TO_TEXT and TEXT_TO_SPEECH directories
+        remove_audio_files("main/TEXT_TO_SPEECH")
+        remove_audio_files("main")
+        
+        # Set ending time
+        end = time.time()
+        length = end - start
+
+        print(f"\nTime required for the conversation: {length:.2f} seconds")

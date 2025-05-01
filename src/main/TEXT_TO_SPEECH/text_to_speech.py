@@ -42,13 +42,18 @@ def text_to_speech(response, language, usage):
     # Create the audio file using gTTS
     tts = gTTS(text=response, lang=language)
     output_audio = os.path.join(os.path.dirname(__file__), "output.mp3")
-    print(f"Path output file: {output_audio}")
+    # print(f"Path output file: {output_audio}")
     tts.save(output_audio)
 
     # Convert the MP3 file in WAV (gTTS generates MP3)
     # os.system(f"ffmpeg -i {output_audio} {output_audio.replace('.mp3', '.wav')}")
     try:
-        subprocess.run(["ffmpeg", "-i", output_audio, output_audio.replace('.mp3', '.wav')], check=True)
+        subprocess.run(
+            ["ffmpeg", "-i", output_audio, output_audio.replace('.mp3', '.wav')],
+            stdout=subprocess.DEVNULL,  
+            stderr=subprocess.DEVNULL,   
+            check=True                  
+        )
     except subprocess.CalledProcessError as e:
         print(f"Error in converting MP3 to WAV: {e}")
         return
