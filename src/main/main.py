@@ -20,26 +20,27 @@ import csv
 # These two functions are used to guarantee that the program will be terminated correctly when the user presses CTRL+C 
 # or CTRL+Z eliminating the residual files and stopping the threads.
 #---------------------------------------------------------------------------------------------------------------------------
-
 import signal
 
+normal_exit = True  
+
 def cleanup_and_exit(signum=None, frame=None):
+    global normal_exit
     print("\n[INFO] Cleaning up before exit...")
 
     if stop_flag and monitor_thread:
         stop_flag["stop"] = True 
         monitor_thread.join()
 
-    if os.path.exists(STATE_FILE):
-        os.remove(STATE_FILE)
-
     remove_audio_files("main/TEXT_TO_SPEECH")
     remove_audio_files("main")
-    
+
     if signum == signal.SIGINT:
         print("[INFO] Exiting due to CTRL+C")
+        normal_exit = False
     elif signum == signal.SIGTSTP:
         print("[INFO] Exiting due to CTRL+Z")
+        normal_exit = False
     else:
         print("[INFO] Normal exit")
 
@@ -61,56 +62,12 @@ def remove_audio_files(directory):
                 print(f"Error deleting {file_path}: {e}")
 
 #---------------------------------------------------------------------------------------------------------------------------
-# We need to find a way to save the state of the boolean variable (is_new_conversation) to prevent asking the user to select 
-# the input and output device again when the main function is called to continue the conversation.
-#---------------------------------------------------------------------------------------------------------------------------
-
-import pickle
-STATE_FILE = "state.pkl"
-
-def save_state(is_new):
-    """Save the state in a file to keep the persistency between esecutions"""
-    with open(STATE_FILE, "wb") as f:
-        pickle.dump(is_new, f)
-
-def load_state():
-    """Load the state into the file, if exist"""
-    if os.path.exists(STATE_FILE):
-        with open(STATE_FILE, "rb") as f:
-            return pickle.load(f)
-    return True  # If the file doesn't exist, I assume is the firt execution
-
-# Load the state at start
-is_new_conversation = load_state()
-# Monitor globals
-monitor_thread = None
-stop_flag = None
-
-def first_conversation():
-    global is_new_conversation
-    global stop_flag, usage, monitor_thread
-
-    # print(f"is_new_conversation out: {is_new_conversation}")
-
-    if is_new_conversation:
-        is_new_conversation = False
-        save_state(is_new_conversation)
-        # print(f"is_new_conversation in: {is_new_conversation}")
-        ask_device_preferences()
-        stop_flag, usage, monitor_thread = monitor_resources(interval=0.1)
-        # print(f"Data: {stop_flag}, {usage}, {monitor_thread}")
-    else:
-        if not usage or any(key not in usage for key in ['time', 'cpu', 'ram', 'gpu', 'event']):
-            print("Error: usage is incomplete or missing required keys!")
-        else:
-           print("Monitor already running, using existing references.")
-    return stop_flag, usage, monitor_thread
-
-#---------------------------------------------------------------------------------------------------------------------------
 # This section is composed by functions used for real time resources monitoring.
 #---------------------------------------------------------------------------------------------------------------------------
 # A dictionary needed to define the parameters we want to monitor
+stop_flag = None
 usage = {"time": [], "cpu": [], "ram": [], "gpu": [], "event": []}
+monitor_thread = None
 
 # A function used for the CSV file to determine whether to include the GPU resources column based on its availability on the PC
 def check_gpu():
@@ -120,7 +77,7 @@ def check_gpu():
         return True
     except NVMLError:
         return False
-
+    
 def monitor_resources(interval=0.1):
     process = psutil.Process()
     stop_flag = {"stop": False}
@@ -370,23 +327,54 @@ def output_device_selection(alsa_name):
 # This function is used for the TTS call.
 #---------------------------------------------------------------------------------------------------------------------------
 def main_tts(response_text, language):
-
     if response_text is None or response_text.strip() == "":
         translated = translate_text("I didn't catch that. Please try again.", language)
         text_to_speech(translated, language, usage)
-        return subprocess.run(["python3", "-m", "main.main"])
-
+        return  "question" 
+    
     print(f"Transcribed response: {response_text}")
     text_to_speech(response_text, language, usage)
 
-    # If the transcribed response ends with "?", consider it a question and start again with teh flow (STT -> LLM -> TTS)
     if response_text.strip().endswith("?"):
-        print("Detected question. Listening for follow-up answer...")
-        return subprocess.run(["python3", "-m", "main.main"])
+        # print("Detected question. Listening for follow-up answer...")
+        return "question"
+
     else:
         translated = translate_text("Are you satisfied with my answer? Please answer yes or no.", language)
         text_to_speech(translated, language, usage)
-        ask_user_satisfaction(language, usage)
+        return "feedback"
+
+def start_conversation(stop_flag, usage, monitor_thread):
+
+    while True:
+        #  -----
+        # | STT |
+        #  -----
+        transcipted_audio, language = stt(usage)
+
+        #  -----
+        # | LLM |
+        #  -----
+        usage["event"].append("Starting LLM")
+        response = run_prompt(transcipted_audio, model="OpenAI", backend="gguf", threads=4)
+        usage["event"].append(f"Ending LLM. Answer from LLM: {response}")
+        # print(f"Data sec quest: {stop_flag}, {usage}, {monitor_thread}")
+
+        #  -----
+        # | TTS |
+        #  -----
+        usage["event"].append("Starting TTS FLOW")
+        result = main_tts(response, language)  
+        usage["event"].append(f"Ending TTS FLOW")
+
+        if result == "question":
+            # print("Detected question. Listening for follow-up answer...")
+            continue 
+        elif result == "feedback":
+            ask_user_satisfaction(language, usage)
+            break
+        else:
+            break
 
 #---------------------------------------------------------------------------------------------------------------------------
 # This function is used to save the CSV file.
@@ -429,17 +417,18 @@ def save_resource_data_to_csv(resource_data, append=False):
 #---------------------------------------------------------------------------------------------------------------------------
 if __name__ == "__main__":
     try:
-        stop_flag, usage, monitor_thread = first_conversation()
+        # stop_flag, usage, monitor_thread = first_conversation()
+        ask_device_preferences()
+        stop_flag, usage, monitor_thread = monitor_resources(interval=0.1)
+        # print(f"Data: {stop_flag}, {usage}, {monitor_thread}")
 
-        #sd.default.device = (input_device_selected, output_device_selected)
-    
-        start = time.time() # Set starting time
+        start = time.time()  # Set starting time
         
         #  -----
         # | STT |
         #  -----
         transcipted_audio, language = stt(usage)
-        # print(f"{usage}")
+        # print(f"Data after first STT: {stop_flag}, {usage}, {monitor_thread}")
 
         #  -----
         # | LLM |
@@ -447,36 +436,36 @@ if __name__ == "__main__":
         usage["event"].append("Starting LLM")
         response = run_prompt(transcipted_audio, model="OpenAI", backend="gguf", threads=4)
         usage["event"].append(f"Ending LLM. Answer from LLM: {response}")
+        # print(f"Data after first LLM: {stop_flag}, {usage}, {monitor_thread}")
 
         #  -----
         # | TTS |
         #  -----
         usage["event"].append("Starting TTS FLOW")
-        main_tts(response, language)
+        result = main_tts(response, language)
         usage["event"].append(f"Ending TTS FLOW")
-    
+
+        if result == "question":
+            start_conversation(stop_flag, usage, monitor_thread)
+        elif result == "feedback":
+            ask_user_satisfaction(language, usage)
+
     except Exception as e:
         print(f"\n[ERROR] An unexpected error occurred: {e}")
+        normal_exit = False
     
     finally:
-
         # Stop the thread for real-time resource monitoring
         if stop_flag and monitor_thread:
             stop_flag["stop"] = True 
-            monitor_thread.join() 
+            monitor_thread.join()
 
-        # save_resource_data_to_csv(usage, append=True)
-        
-        # If the conversation ends, remove the file storing the state of is_new_conversation to ensure a fresh start for the next call.
-        if os.path.exists(STATE_FILE):
-            os.remove(STATE_FILE)
-
-        # Remove .mp3 and .wav files from the SPEECH_TO_TEXT and TEXT_TO_SPEECH directories
         remove_audio_files("main/TEXT_TO_SPEECH")
         remove_audio_files("main")
-        
-        # Set ending time
+
+        if normal_exit:
+            save_resource_data_to_csv(usage, append=True)
+
         end = time.time()
         length = end - start
-
         print(f"\nTime required for the conversation: {length:.2f} seconds")

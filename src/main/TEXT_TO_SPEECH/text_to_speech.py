@@ -36,7 +36,7 @@ def translate_text(text, target_language):
 #---------------------------------------------------------------------------------------------------------------------------
 # Function that handles text-to-speech conversion.
 #---------------------------------------------------------------------------------------------------------------------------
-def text_to_speech(response, language, usage):
+def text_to_speech(response, language, usage):       
     usage["event"].append(f"Starting TTS (function): {response}")
 
     # Create the audio file using gTTS
@@ -86,7 +86,7 @@ def get_user_response_with_timeout(usage, timeout=30):
         nonlocal response
         try:
             response, _ = stt(usage)
-            print(f"stt() returned: {response}")  # Debug
+            # print(f"stt() returned: {response}")  # Debug
         except Exception as e:
             print(f"Error during speech recognition: {e}")
             response = "ERROR" 
@@ -118,6 +118,7 @@ def remove_accents(input_str):
 # Function to ask the user about their satisfaction.
 #---------------------------------------------------------------------------------------------------------------------------
 def ask_user_satisfaction(language, usage):
+    from main.main import start_conversation, stop_flag, monitor_thread
     """Ask the user if they are satisfied with the response."""
     response = get_user_response_with_timeout(usage, timeout=30)
     usage["event"].append(f"Are the user satisfied? (answer from STT): {response}")
@@ -134,7 +135,7 @@ def ask_user_satisfaction(language, usage):
     no_translated = remove_accents(translate_text("no", language).strip().lower())
 
     words = response.split()
-    print(f"words: {words}")
+    # print(f"words: {words}")
     if yes_translated in words:
         reply = translate_text("Ok, do you need something else?", language)
         text_to_speech(reply, language, usage)
@@ -142,7 +143,7 @@ def ask_user_satisfaction(language, usage):
     elif no_translated in words:
         reply = translate_text("Ok, tell me again!", language)
         text_to_speech(reply, language, usage)
-        return subprocess.run(["python3", "-m", "main.main"])
+        start_conversation(stop_flag, usage, monitor_thread) 
     else:
         reply = translate_text("I didn't understand. Yes or No?", language)
         text_to_speech(reply, language, usage)
@@ -152,6 +153,7 @@ def ask_user_satisfaction(language, usage):
 # Function to ask the user if they want to continue the conversation.
 #---------------------------------------------------------------------------------------------------------------------------
 def handle_follow_up(language, usage):
+    from main.main import start_conversation, stop_flag, monitor_thread
     """Handle follow-up interactions."""
     follow_up_response = get_user_response_with_timeout(usage, timeout=30)
     usage["event"].append(f"Does the user want to continue the conversation?: {follow_up_response}")
@@ -168,11 +170,11 @@ def handle_follow_up(language, usage):
     no_translated = remove_accents(translate_text("no", language).strip().lower())
 
     words = follow_up_response.split()
-    print(f"words: {words}")
+    # print(f"words: {words}")
     if yes_translated in words:
         reply = translate_text("Great! Tell me more.", language)
         text_to_speech(reply, language, usage)
-        return subprocess.run(["python3", "-m", "main.main"])  # Ask for another response
+        start_conversation(stop_flag, usage, monitor_thread) 
     elif no_translated in words:
         reply = translate_text("Alright, have a great day!", language)
         text_to_speech(reply, language, usage)
