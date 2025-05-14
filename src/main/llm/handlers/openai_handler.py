@@ -3,12 +3,12 @@ import os
 
 # Load API key from environment variable
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-if not OPENAI_API_KEY:
-    raise EnvironmentError(
-        "OPENAI_API_KEY environment variable not set.\n\n"
-        "To fix this, run:\n"
-        "  export OPENAI_API_KEY=your-api-key-here\n"
-    )
+# if not OPENAI_API_KEY:
+#     raise EnvironmentError(
+#         "OPENAI_API_KEY environment variable not set.\n\n"
+#         "To fix this, run:\n"
+#         "  export OPENAI_API_KEY=your-api-key-here\n"
+#     )
 
 def get_openai_response(prompt: str) -> str:
     """

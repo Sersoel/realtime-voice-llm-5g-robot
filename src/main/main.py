@@ -356,7 +356,7 @@ def start_conversation(stop_flag, usage, monitor_thread):
         # | LLM |
         #  -----
         usage["event"].append("Starting LLM")
-        response = run_prompt(transcipted_audio, model="OpenAI", backend="gguf", threads=4)
+        response = run_prompt(transcipted_audio, model="gem2", backend="gguf", threads=4)
         usage["event"].append(f"Ending LLM. Answer from LLM: {response}")
         # print(f"Data sec quest: {stop_flag}, {usage}, {monitor_thread}")
 
@@ -434,7 +434,7 @@ if __name__ == "__main__":
         # | LLM |
         #  -----
         usage["event"].append("Starting LLM")
-        response = run_prompt(transcipted_audio, model="OpenAI", backend="gguf", threads=4)
+        response = run_prompt(transcipted_audio, model="gem2", backend="gguf", threads=4)
         usage["event"].append(f"Ending LLM. Answer from LLM: {response}")
         # print(f"Data after first LLM: {stop_flag}, {usage}, {monitor_thread}")
 

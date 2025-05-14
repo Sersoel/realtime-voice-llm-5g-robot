@@ -113,39 +113,58 @@ def remove_accents(input_str):
     """Removes accents from a string."""
     nfkd_form = unicodedata.normalize('NFKD', input_str)
     return ''.join([c for c in nfkd_form if not unicodedata.combining(c)])
+#---------------------------------------------------------------------------------------------------------------------------
+# Functions to sanitize the answers.
+#---------------------------------------------------------------------------------------------------------------------------
+def normalize(text):
+    """Lowercase, remove accents and punctuation from text."""
+    text = remove_accents(text.strip().lower())
+    return text.translate(str.maketrans('', '', string.punctuation))
 
+def match_response(response, language):
+    """Check if user response is affirmative or negative."""
+    normalized_words = [normalize(w) for w in response.split()]
+
+    # Translated and normalized "yes" and "no"
+    yes_word = normalize(translate_text("yes", language))
+    no_word = normalize(translate_text("no", language))
+
+    # Synonym fallback lists
+    yes_synonyms = {yes_word, "si", "sì", "ok", "va bene", "certo"}
+    no_synonyms = {no_word, "no", "non credo", "no grazie", "assolutamente no"}
+
+    if any(word in yes_synonyms for word in normalized_words):
+        return "yes"
+    elif any(word in no_synonyms for word in normalized_words):
+        return "no"
+    else:
+        return "unknown"
 #---------------------------------------------------------------------------------------------------------------------------
 # Function to ask the user about their satisfaction.
 #---------------------------------------------------------------------------------------------------------------------------
 def ask_user_satisfaction(language, usage):
     from main.main import start_conversation, stop_flag, monitor_thread
-    """Ask the user if they are satisfied with the response."""
+
     response = get_user_response_with_timeout(usage, timeout=30)
     usage["event"].append(f"Are the user satisfied? (answer from STT): {response}")
 
-    if response is None or response.strip() == "":
-        print(f"User response (cleaned): {response}")
+    if not response:
         translated = translate_text("I didn't hear your response in time. Please respond quickly next time.", language)
         text_to_speech(translated, language, usage)
-        usage["event"].append("Ending TTS: Timeout response")
         return
 
-    response = response.strip().lower().translate(str.maketrans('', '', string.punctuation))
-    yes_translated = remove_accents(translate_text("yes", language).strip().lower())
-    no_translated = remove_accents(translate_text("no", language).strip().lower())
+    result = match_response(response, language)
 
-    words = response.split()
-    # print(f"words: {words}")
-    if yes_translated in words:
+    if result == "yes":
         reply = translate_text("Ok, do you need something else?", language)
         text_to_speech(reply, language, usage)
         handle_follow_up(language, usage)
-    elif no_translated in words:
+    elif result == "no":
         reply = translate_text("Ok, tell me again!", language)
         text_to_speech(reply, language, usage)
-        start_conversation(stop_flag, usage, monitor_thread) 
+        start_conversation(stop_flag, usage, monitor_thread)
     else:
-        reply = translate_text("I didn't understand. Yes or No?", language)
+        reply = translate_text("I didn't understand. Please answer Yes or No.", language)
         text_to_speech(reply, language, usage)
         return ask_user_satisfaction(language, usage)
 
@@ -165,21 +184,17 @@ def handle_follow_up(language, usage):
         usage["event"].append("Ending TTS: Timeout response")
         return
 
-    follow_up_response = follow_up_response.strip().lower().translate(str.maketrans('', '', string.punctuation))
-    yes_translated = remove_accents(translate_text("yes", language).strip().lower())
-    no_translated = remove_accents(translate_text("no", language).strip().lower())
+    result = match_response(follow_up_response, language)
 
-    words = follow_up_response.split()
-    # print(f"words: {words}")
-    if yes_translated in words:
+    if result == "yes":
         reply = translate_text("Great! Tell me more.", language)
         text_to_speech(reply, language, usage)
-        start_conversation(stop_flag, usage, monitor_thread) 
-    elif no_translated in words:
+        start_conversation(stop_flag, usage, monitor_thread)
+    elif result == "no":
         reply = translate_text("Alright, have a great day!", language)
         text_to_speech(reply, language, usage)
         return
     else:
         reply = translate_text("I didn't understand. Please answer with Yes or No.", language)
         text_to_speech(reply, language, usage)
-        return handle_follow_up(language, usage) 
+        return handle_follow_up(language, usage)
