@@ -5,12 +5,29 @@ In this file for each resource a small description must be provided.
 | --- | --- |
 | 25 Febraury 2025 | Discussion about the architecture of the project. |
 | 6 March 2025 | [Evaluation of STT, LLM and TTS development by Ericsson.](meetings-report.md#march_sixth)|
+| 3 April 2025 | First project presentation to Ericsson. |
+| 29 May 2025 | Final meeting: positive feedback from Ericsson. |
 
 ## QUESTIONS FOR ERICSSON:
 1. What is the "context and motivation" of the project? (urs.ms section 2.1)
+
+GoNear is an ongoing project initiated within the Innovation Garage Lab, focusing on developing a self-balanced robot, integrated with hardware components such as Arduino and Jetson, remotely controlled by a VR headset. Leveraging edge computing and 5G connectivity, the project aims to enhance the robot’s performance and resilience. 
+
+This project is focused on making natural language interaction a key feature, which is crucial for expanding the robot’s potential applications. Built as a platform for research and experimentation, the robot enables continuous development and the exploration of new possibilities.
+
 2. How do you want to use the display on the robot? (e.g user interface)
+
+They'd like to use the display on the robot for user interface.
+
 3. Can we have some photos and videos of the robot? Can we have a photo of the internal structure of the robot (we can also design the structure but we need the components)? ("drs.md" section 3)
+
+They gave us the internal structure of the robot (.pptx file) and they're are going to share with us photos and videos about the robot.
+
 4. Do we have assumptions or particular constraints (drs.md section 2.3)?
+
+- The main requirement is to have a real-time response with the lowest latency possible.
+- The system uses a Jetson Orin Nano SDK 8 GB with JetPack 6.2 (based on Ubuntu 22.04).
+- If possible, Speech-to-Text (STT) and Text-to-Speech (TTS) should run locally on the Jetson Orin 8 GB. If local execution is not feasible, the system should call APIs toward models running on a PC server equipped with an Nvidia Quadro P5000 card (16 GB), alongside the open-source LLM.
 
 ---
 

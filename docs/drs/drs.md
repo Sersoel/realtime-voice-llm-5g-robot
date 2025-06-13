@@ -13,8 +13,8 @@ DIBRIS – Università di Genova, Scuola Politecnica, Software Engineering (8015
 | 1.0 | 6 May 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Based on an online meeting with the professor on April 30, 2024. |
 | 1.1 | 27 May 2024 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Revised according to the professor's notes on May 13, 2024. |
 | 2.1 | 22 Feb 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Document updates with the new goal of the project. |
-| 2.2 | 14 Mar 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Final drs version uploaded |
-
+| 2.2 | 14 Mar 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | A near-final version of the drs was uploaded. |
+| 2.3 | 12 June 2025 | Soheil Samadian, Chiara Bertolotti, Lorenzo Mesi | Moved System Data into Structural Diagrams and added System Inputs and System Outputs content. |
 
 ## Table of Content
 
@@ -35,12 +35,8 @@ DIBRIS – Università di Genova, Scuola Politecnica, Software Engineering (8015
     2. [System Outputs](#outputs)
 4. [System Module 1](#sys-module-1)
   1. [Structural Diagrams](#sd)
-    1. [Class Diagram](#cd)
-      1. [Class Description](#cd-description)
-    2. [Object Diagram](#od)
-    3. [Dynamic Models](#dm)
-5. [System Module 2](#sys-module-2)
-  1. ...
+     1. [Object Diagram](#od)
+     2. [Dynamic Models](#dm)
 
 ## <a name="intro"></a> 1 Introduction
 
@@ -153,8 +149,8 @@ The document is organized as follows:
     <p>The process of selecting the best LLM is crucial because the main requirement is to achieve a real-time response with the lowest possible latency.</p>
     <p>The solution will be delivered as a Docker file containing all the requirements and dependencies necessary to execute the python files. For each step a python file is creted
     to develop the STT, LLM request and TTS functionalities.</p>
-    
-</details>  
+
+</details>
 
 ### <a name="tech"></a> 2.2 Technologies Used
 
@@ -222,26 +218,25 @@ The document is organized as follows:
 ### <a name="data"></a> 3.3 System Data
 
 <details> 
-    <summary> Describe the data used in the system.</summary>
+    <summary>Describe the data used in the system.</summary>
     <p></p>
-    <p>The following image describes the flowchart representing the conversation flow:</p>
-    <img src="https://github.com/mnarizzano/se24-p23/blob/dev/docs/drs/imgs/Flowchart.png" alt="System data">
+    <p>As described in the previous sections, our system handles audio in MP3 and WAV formats, as well as textual data—all of which are visible to the user during the conversation. Once the conversation has ended, a CSV file becomes available, containing information about the resources used during the interaction and the quantity of each resource that was utilized.</p>
 </details>
 
 #### <a name="inputs"></a> 3.3.1 System Inputs
 
 <details> 
-    <summary> Describe the system inputs.</summary>
+    <summary>Describe the system inputs.</summary>
     <p></p>
-    <p>This subsection details the inputs to the system, including their sources and formats.</p>
+    <p>The system takes as input the user's voice, which initiates the conversation, along with the user's preferred audio device. This preference is provided by entering a number corresponding to the available microphone and audio output devices to be used during the interaction.</p>
 </details>
 
 #### <a name="outputs"></a> 3.3.2 System Outputs
 
 <details> 
-    <summary> Describe the system outputs.</summary>
+    <summary>Describe the system outputs.</summary>
     <p></p>
-    <p>This subsection details the outputs of the system, including their destinations and formats.</p>
+    <p>The system output consists solely of an audio response generated as a reply to the user's input. This audio is played through the selected output device and represents the system's only direct feedback to the user.</p>
 </details>
 
 ## <a name="sys-module-1"></a> 4 System Module 1
@@ -257,37 +252,50 @@ The document is organized as follows:
 <details> 
     <summary> Provide structural diagrams for System Module 1.</summary>
     <p></p>
-    <p>This subsection includes structural diagrams for the first system module, illustrating the relationships between different components.</p>
+    <p>This section includes visual representations of the project's architecture and components, illustrating the structure and interactions within the project.</p>
 </details>
 
-#### <a name="cd"></a> 4.1.1 Class Diagram
+### <a name="od"></a> 4.1.1 Object Diagram
 
 <details> 
-    <summary> Provide a class diagram for System Module 1.</summary>
+    <summary> Describe the static structure and object relationships of the system during execution.</summary>
     <p></p>
-    <p>This subsection includes a class diagram for the first system module, showing the classes, attributes, methods, and relationships.</p>
+    <p>The diagram in the next section illustrates the structural organization of the project in terms of Python modules. Even though the system is not implemented using object-oriented classes, it follows a modular structure that separates the main functionalities into distinct scripts.</p>
+
+1. `main.py`: Coordinates the whole process.
+2. `speech_to_text.py`: Handles the speech-to-text conversion.
+3. `prompt.py`: Sends the prompt to the LLM and receives a response.
+4. `text_to_speech.py`: Converts the LLM response into spoken output.
+
+<p>The image below also shows how these modules are connected.</p>
+
 </details>
 
-##### <a name="cd-description"></a> 4.1.1.1 Class Description
+### <a name="dm"></a> 4.2 Dynamic Models
 
 <details> 
-    <summary> Put a summary of the section
-    </summary>
-    <p>This sub section should describe ...</p>
-</details>
+    <summary> Describe the dynamic behavior of the system.</summary>
+    <p></p>
+    <p>This section describes the dynamic behavior of the system using a flowchart diagram. The model illustrates how the system processes input and generates output through various stages.</p>
 
-#### <a name="od"></a> 4.1.2 Object diagram
+<p>The following diagram represents the real-time flow of a conversation between the user and the system:</p>
 
-<details> 
-    <summary> Put a summary of the section
-    </summary>
-    <p>This sub section should describe ...</p>
-</details>
+<ol>
+    <li>The user selects the input and output audio devices.</li>
+    <li>The system enters a loop where it:</li>
+    <ul>
+        <li>Waits for the user's speech input.</li>
+        <li>Transcribes the input using STT.</li>
+        <li>Sends the transcribed text to the LLM.</li>
+        <li>Receives the LLM response.</li>
+        <li>Converts the response into speech using TTS.</li>
+        <li>Plays the response through the selected output device.</li>
+    </ul>
+    <li>After the response is delivered, the system asks the user whether to continue or end the conversation.</li>
+</ol>
 
-#### <a name="dm"></a> 4.2 Dynamic Models
+<p>This flow continues until the user chooses to terminate the session.</p>
 
-<details> 
-    <summary> Put a summary of the section
-    </summary>
-    <p>This sub section should describe ...</p>
+<img src="https://github.com/mnarizzano/se24-p23/blob/dev/docs/drs/imgs/Flowchart.png" alt="Flowchart of System Behavior" width="600"/>
+
 </details>
