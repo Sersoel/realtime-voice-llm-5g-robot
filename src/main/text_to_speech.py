@@ -104,6 +104,8 @@ def normalize(text):
 
 def match_response(response, language):
     """Check if user response is affirmative or negative."""
+    if not response:
+        return "unknown"
     normalized_words = [normalize(w) for w in response.split()]
 
     # Translated and normalized "yes" and "no"
