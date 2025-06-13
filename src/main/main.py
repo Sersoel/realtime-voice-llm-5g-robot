@@ -3,8 +3,8 @@ import os
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__))))
 
-from SPEECH_TO_TEXT.speech_to_text import stt
-from TEXT_TO_SPEECH.text_to_speech import text_to_speech, ask_user_satisfaction
+from speech_to_text import stt
+from text_to_speech import text_to_speech, ask_user_satisfaction
 from llm.prompt import run_prompt
 from pynvml import nvmlInit, nvmlDeviceGetHandleByIndex, nvmlDeviceGetMemoryInfo, nvmlShutdown, nvmlDeviceGetUtilizationRates, NVMLError
 
@@ -15,6 +15,7 @@ from datetime import datetime
 import threading
 import psutil
 import csv
+import traceback
 
 #---------------------------------------------------------------------------------------------------------------------------
 # These two functions are used to guarantee that the program will be terminated correctly when the user presses CTRL+C 
@@ -24,6 +25,17 @@ import signal
 
 normal_exit = True  
 
+def remove_audio_files(directory):
+    # Controlla ed elimina file .mp3 e .wav nella directory indicata
+    for filename in os.listdir(directory):
+        if filename.endswith(".mp3") or filename.endswith(".wav"):
+            file_path = os.path.join(directory, filename)
+            try:
+                os.remove(file_path)
+                print(f"Deleted file: {file_path}")
+            except Exception as e:
+                print(f"Error deleting {file_path}: {e}")
+
 def cleanup_and_exit(signum=None, frame=None):
     global normal_exit
     print("\n[INFO] Cleaning up before exit...")
@@ -32,8 +44,9 @@ def cleanup_and_exit(signum=None, frame=None):
         stop_flag["stop"] = True 
         monitor_thread.join()
 
-    remove_audio_files("main/TEXT_TO_SPEECH")
-    remove_audio_files("main")
+    # Usa il path assoluto della directory contenente questo file
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    remove_audio_files(current_dir)
 
     if signum == signal.SIGINT:
         print("[INFO] Exiting due to CTRL+C")
@@ -46,20 +59,9 @@ def cleanup_and_exit(signum=None, frame=None):
 
     sys.exit(0)
 
-signal.signal(signal.SIGINT, cleanup_and_exit)  # CTRL+C
-signal.signal(signal.SIGTERM, cleanup_and_exit) # kill
-signal.signal(signal.SIGTSTP, cleanup_and_exit) # CTRL+Z
-
-def remove_audio_files(directory):
-    # Check for .mp3 and .wav files and delete them
-    for filename in os.listdir(directory):
-        if filename.endswith(".mp3") or filename.endswith(".wav"):
-            file_path = os.path.join(directory, filename)
-            try:
-                os.remove(file_path)
-                print(f"Deleted file: {file_path}")
-            except Exception as e:
-                print(f"Error deleting {file_path}: {e}")
+signal.signal(signal.SIGINT, cleanup_and_exit)   # CTRL+C
+signal.signal(signal.SIGTERM, cleanup_and_exit)  # kill
+signal.signal(signal.SIGTSTP, cleanup_and_exit)  # CTRL+Z
 
 #---------------------------------------------------------------------------------------------------------------------------
 # This section is composed by functions used for real time resources monitoring.
@@ -130,50 +132,60 @@ def translate_text(text, target_language):
 #---------------------------------------------------------------------------------------------------------------------------
 # This section is composed by seven functions for the input and output device selection.
 #---------------------------------------------------------------------------------------------------------------------------
+import sounddevice as sd
+
+def print_supported_sample_rates(device_index):
+    supported_rates = [8000, 16000, 22050, 32000, 44100, 48000]
+    print(f"\nTesting supported sample rates for device index {device_index}:")
+    for rate in supported_rates:
+        try:
+            sd.check_input_settings(device=device_index, samplerate=rate)
+            print(f"{rate} Hz supported")
+        except Exception as e:
+            print(f"{rate} Hz NOT supported: {e}")
+
+def filter_virtual_devices(devices):
+    virtual_keywords = ["pipewire", "default", "GNOME", "Firefox", "monitor", "loopback"]
+
+    return [
+        dev for dev in devices
+        if not any(v.lower() in dev['name'].lower() for v in virtual_keywords)
+    ]
+
 def ask_device_preferences():
     global is_new_conversation
-    # Find physical devices using PulseAudio
-    input_devices = get_input_devices()
-    if not input_devices:
-        print("No physical microphones found")
-        exit()
 
-    # List of available microphones
+    devices = sd.query_devices()
+    input_devices = [d for d in devices if d['max_input_channels'] > 0]
+    output_devices = [d for d in devices if d['max_output_channels'] > 0]
+
+    input_devices = filter_virtual_devices(input_devices)
+    output_devices = filter_virtual_devices(output_devices)
+
     print("\nAvailable microphones:")
     for i, dev in enumerate(input_devices):
-        print(f"{i}: {dev}")
+        print(f"{i}: {dev['name']} (max channels: {dev['max_input_channels']})")
 
-    # Microphone selection
     choice = int(input("\nSelect the input device (insert the number): "))
-    selected_alsa_device = input_devices[choice]
-
-    input_device_selected = input_device_selection(selected_alsa_device)
-    if input_device_selected is None:
-        print("Impossible to find the selected device")
+    if choice < 0 or choice >= len(input_devices):
+        print("Invalid input device selection")
         exit()
+    selected_input_index = devices.index(input_devices[choice])
+    print(f"Microphone selected: {input_devices[choice]['name']} (index {selected_input_index})")
+    print_supported_sample_rates(selected_input_index)
 
-
-    # Find physical output devices using PulseAudio
-    output_devices = get_output_devices()
-    if not output_devices:
-        print("No physical output devices found")
-        exit()
-    
-    # List of available output devices
     print("\nAvailable output devices:")
     for i, dev in enumerate(output_devices):
-        print(f"{i}: {dev}")
+        print(f"{i}: {dev['name']} (max channels: {dev['max_output_channels']})")
 
-    # Output device selection
     choice = int(input("\nSelect the output device (insert the number): "))
-    selected_output_device = output_devices[choice]
-
-    output_device_selected = output_device_selection(selected_output_device)
-    if output_device_selected is None:
-        print("Impossible to find the selected output device")
+    if choice < 0 or choice >= len(output_devices):
+        print("Invalid output device selection")
         exit()
+    selected_output_index = devices.index(output_devices[choice])
+    print(f"Output device selected: {output_devices[choice]['name']} (index {selected_output_index})")
 
-    return input_device_selected, output_device_selected
+    return selected_input_index, selected_output_index
 
 import platform
 
@@ -330,27 +342,26 @@ def main_tts(response_text, language):
     if response_text is None or response_text.strip() == "":
         translated = translate_text("I didn't catch that. Please try again.", language)
         text_to_speech(translated, language, usage)
-        return  "question" 
-    
-    print(f"Transcribed response: {response_text}")
-    text_to_speech(response_text, language, usage)
-
-    if response_text.strip().endswith("?"):
-        # print("Detected question. Listening for follow-up answer...")
         return "question"
+    
+    clean_response = response_text.replace("*", "")
+    print(f"Transcribed response: {clean_response}")
+    text_to_speech(clean_response, language, usage)
 
+    if clean_response.strip().endswith("?"):
+        return "question"
     else:
         translated = translate_text("Are you satisfied with my answer? Please answer yes or no.", language)
         text_to_speech(translated, language, usage)
         return "feedback"
 
-def start_conversation(stop_flag, usage, monitor_thread):
+def start_conversation(stop_flag, usage, monitor_thread, input_device_index):
 
     while True:
         #  -----
         # | STT |
         #  -----
-        transcipted_audio, language = stt(usage)
+        transcipted_audio, language = stt(usage, input_device_index)
 
         #  -----
         # | LLM |
@@ -371,7 +382,7 @@ def start_conversation(stop_flag, usage, monitor_thread):
             # print("Detected question. Listening for follow-up answer...")
             continue 
         elif result == "feedback":
-            ask_user_satisfaction(language, usage)
+            ask_user_satisfaction(language, input_device_index, usage)
             break
         else:
             break
@@ -416,18 +427,20 @@ def save_resource_data_to_csv(resource_data, append=False):
 #                                                               MAIN
 #---------------------------------------------------------------------------------------------------------------------------
 if __name__ == "__main__":
+
+    normal_exit = True
+    start = time.time()  # Set starting time
+    
     try:
         # stop_flag, usage, monitor_thread = first_conversation()
-        ask_device_preferences()
+        input_device_index, output_device_index = ask_device_preferences()
         stop_flag, usage, monitor_thread = monitor_resources(interval=0.1)
         # print(f"Data: {stop_flag}, {usage}, {monitor_thread}")
-
-        start = time.time()  # Set starting time
         
         #  -----
         # | STT |
         #  -----
-        transcipted_audio, language = stt(usage)
+        transcipted_audio, language = stt(usage, input_device_index)
         # print(f"Data after first STT: {stop_flag}, {usage}, {monitor_thread}")
 
         #  -----
@@ -446,12 +459,13 @@ if __name__ == "__main__":
         usage["event"].append(f"Ending TTS FLOW")
 
         if result == "question":
-            start_conversation(stop_flag, usage, monitor_thread)
+            start_conversation(stop_flag, usage, monitor_thread, input_device_index)
         elif result == "feedback":
-            ask_user_satisfaction(language, usage)
+            ask_user_satisfaction(language, input_device_index, usage)
 
     except Exception as e:
         print(f"\n[ERROR] An unexpected error occurred: {e}")
+        traceback.print_exc()
         normal_exit = False
     
     finally:
@@ -460,8 +474,8 @@ if __name__ == "__main__":
             stop_flag["stop"] = True 
             monitor_thread.join()
 
-        remove_audio_files("main/TEXT_TO_SPEECH")
-        remove_audio_files("main")
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        remove_audio_files(current_dir)
 
         if normal_exit:
             save_resource_data_to_csv(usage, append=True)
@@ -469,3 +483,4 @@ if __name__ == "__main__":
         end = time.time()
         length = end - start
         print(f"\nTime required for the conversation: {length:.2f} seconds")
+        

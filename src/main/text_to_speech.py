@@ -13,11 +13,12 @@ import sys
 import os
 import string
 import subprocess
+from scipy.signal import resample
 
 # Add the main folder (src) to the Python search to save a temporary audio in the folder to reproduce the audio
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from SPEECH_TO_TEXT.speech_to_text import stt
+from speech_to_text import stt
 
 #---------------------------------------------------------------------------------------------------------------------------
 # Define the library and the function to translate the default phrases written in English in the code, making them compatible 
@@ -36,56 +37,36 @@ def translate_text(text, target_language):
 #---------------------------------------------------------------------------------------------------------------------------
 # Function that handles text-to-speech conversion.
 #---------------------------------------------------------------------------------------------------------------------------
-def text_to_speech(response, language, usage):       
+def play_audio_with_ffplay(file_path):
+    try:
+        subprocess.run(['ffplay', '-nodisp', '-autoexit', file_path], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception as e:
+        print(f"Audio playback error: {e}")
+
+def text_to_speech(response, language, usage):
     usage["event"].append(f"Starting TTS (function): {response}")
 
-    # Create the audio file using gTTS
-    tts = gTTS(text=response, lang=language)
     output_audio = os.path.join(os.path.dirname(__file__), "output.mp3")
-    # print(f"Path output file: {output_audio}")
+    tts = gTTS(text=response, lang=language)
     tts.save(output_audio)
 
-    # Convert the MP3 file in WAV (gTTS generates MP3)
-    # os.system(f"ffmpeg -i {output_audio} {output_audio.replace('.mp3', '.wav')}")
-    try:
-        subprocess.run(
-            ["ffmpeg", "-i", output_audio, output_audio.replace('.mp3', '.wav')],
-            stdout=subprocess.DEVNULL,  
-            stderr=subprocess.DEVNULL,   
-            check=True                  
-        )
-    except subprocess.CalledProcessError as e:
-        print(f"Error in converting MP3 to WAV: {e}")
-        return
-
-    output_audio_wav = output_audio.replace('.mp3', '.wav')
-
-    # Load the file audio WAV
-    sample_rate, audio_data = wavfile.read(output_audio_wav)
-
-    if len(audio_data.shape) > 1:
-        audio_data = np.mean(audio_data, axis=1)
-
     print("\nPlaying audio...")
-    sd.play(audio_data, samplerate=sample_rate)
+    play_audio_with_ffplay(output_audio)
 
-    sd.wait()
-    # Remove both temporary audio files
     os.remove(output_audio)
-    os.remove(output_audio_wav)
     print("Playback completed.")
     usage["event"].append(f"Ending TTS: {response}")
 
 #---------------------------------------------------------------------------------------------------------------------------
 # Function to get user response with a timeout.
 #---------------------------------------------------------------------------------------------------------------------------
-def get_user_response_with_timeout(usage, timeout=30):
+def get_user_response_with_timeout(usage, input_device_index, timeout=30):
     response = None
 
     def get_response():
         nonlocal response
         try:
-            response, _ = stt(usage)
+            response, _ = stt(usage, input_device_index)
             # print(f"stt() returned: {response}")  # Debug
         except Exception as e:
             print(f"Error during speech recognition: {e}")
@@ -142,10 +123,10 @@ def match_response(response, language):
 #---------------------------------------------------------------------------------------------------------------------------
 # Function to ask the user about their satisfaction.
 #---------------------------------------------------------------------------------------------------------------------------
-def ask_user_satisfaction(language, usage):
+def ask_user_satisfaction(language, input_device_index, usage):
     from main.main import start_conversation, stop_flag, monitor_thread
 
-    response = get_user_response_with_timeout(usage, timeout=30)
+    response = get_user_response_with_timeout(usage, input_device_index, timeout=30)
     usage["event"].append(f"Are the user satisfied? (answer from STT): {response}")
 
     if not response:
@@ -158,23 +139,23 @@ def ask_user_satisfaction(language, usage):
     if result == "yes":
         reply = translate_text("Ok, do you need something else?", language)
         text_to_speech(reply, language, usage)
-        handle_follow_up(language, usage)
+        handle_follow_up(language, input_device_index, usage)
     elif result == "no":
         reply = translate_text("Ok, tell me again!", language)
         text_to_speech(reply, language, usage)
-        start_conversation(stop_flag, usage, monitor_thread)
+        start_conversation(stop_flag, usage, monitor_thread, input_device_index)
     else:
         reply = translate_text("I didn't understand. Please answer Yes or No.", language)
         text_to_speech(reply, language, usage)
-        return ask_user_satisfaction(language, usage)
+        return ask_user_satisfaction(language, input_device_index, usage)
 
 #---------------------------------------------------------------------------------------------------------------------------
 # Function to ask the user if they want to continue the conversation.
 #---------------------------------------------------------------------------------------------------------------------------
-def handle_follow_up(language, usage):
+def handle_follow_up(language, input_device_index, usage):
     from main.main import start_conversation, stop_flag, monitor_thread
     """Handle follow-up interactions."""
-    follow_up_response = get_user_response_with_timeout(usage, timeout=30)
+    follow_up_response = get_user_response_with_timeout(usage, input_device_index, timeout=30)
     usage["event"].append(f"Does the user want to continue the conversation?: {follow_up_response}")
 
     if follow_up_response is None or follow_up_response.strip() == "":
@@ -189,7 +170,7 @@ def handle_follow_up(language, usage):
     if result == "yes":
         reply = translate_text("Great! Tell me more.", language)
         text_to_speech(reply, language, usage)
-        start_conversation(stop_flag, usage, monitor_thread)
+        start_conversation(stop_flag, usage, monitor_thread, input_device_index)
     elif result == "no":
         reply = translate_text("Alright, have a great day!", language)
         text_to_speech(reply, language, usage)
@@ -197,4 +178,4 @@ def handle_follow_up(language, usage):
     else:
         reply = translate_text("I didn't understand. Please answer with Yes or No.", language)
         text_to_speech(reply, language, usage)
-        return handle_follow_up(language, usage)
+        return handle_follow_up(language, input_device_index, usage)
